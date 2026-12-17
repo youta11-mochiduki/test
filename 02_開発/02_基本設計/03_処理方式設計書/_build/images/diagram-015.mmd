@@ -1,0 +1,42 @@
+sequenceDiagram
+
+    box けんぽアプリクラウド基盤
+        participant Storage as 共有ストレージ
+    end
+    box インターネット用システム基盤
+        participant InternetAP as APサーバ
+    end
+    participant Relay as 連携基盤
+    box 健康保険システム基盤
+        participant HealthAP as APサーバ
+    end
+
+    activate InternetAP
+    InternetAP->>Storage: 依頼ファイル取得要求
+    activate Storage
+    Storage-->>InternetAP: 依頼ファイル
+    deactivate Storage
+    InternetAP->>InternetAP: 健康保険システム基盤向けファイルを生成
+    InternetAP->>Storage: 依頼ファイルを削除
+    activate Storage
+    Storage-->>InternetAP: 削除結果
+    deactivate Storage
+
+    InternetAP->>Relay: 健康保険システム基盤向けファイルの取得依頼
+    activate Relay
+    Relay->>InternetAP: ファイル取得要求
+    InternetAP-->>Relay: 健康保険システム基盤向けファイル
+    Relay->>HealthAP: 依頼ファイル連携
+    activate HealthAP
+    HealthAP->>HealthAP: 業務処理を実行
+    HealthAP->>HealthAP: 結果ファイルを生成
+    HealthAP->>Relay: 結果ファイル連携
+    deactivate HealthAP
+    Relay->>InternetAP: 結果ファイル連携
+    deactivate Relay
+
+    InternetAP->>Storage: 結果ファイルを配置
+    activate Storage
+    Storage-->>InternetAP: 配置結果
+    deactivate Storage
+    deactivate InternetAP

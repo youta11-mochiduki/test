@@ -1,0 +1,41 @@
+sequenceDiagram
+    actor AuthorApprover as 協会職員（作成者/承認者）
+    participant Web as Webブラウザ
+    participant Entry as API受付（ALB）
+    participant API as APIサーバ（ECS）
+    participant DB as データストア
+
+    Note over AuthorApprover,Web: 管理者Webアプリを表示済み（初期表示は3.3を参照）
+    AuthorApprover->>Web: お知らせの作成を完了
+    activate Web
+    Web->>Entry: お知らせ登録要求
+    activate Entry
+    Entry->>API: お知らせ登録要求
+    activate API
+    API->>DB: お知らせを承認待ちで登録
+    activate DB
+    DB-->>API: 登録結果
+    deactivate DB
+    API-->>Entry: 登録結果
+    deactivate API
+    Entry-->>Web: 登録結果
+    deactivate Entry
+    Web-->>AuthorApprover: 登録結果を表示
+    deactivate Web
+
+    AuthorApprover->>Web: 対象のお知らせを承認
+    activate Web
+    Web->>Entry: 承認要求
+    activate Entry
+    Entry->>API: 承認要求
+    activate API
+    API->>DB: 当該お知らせを承認済に更新
+    activate DB
+    DB-->>API: 更新結果
+    deactivate DB
+    API-->>Entry: 承認結果
+    deactivate API
+    Entry-->>Web: 承認結果
+    deactivate Entry
+    Web-->>AuthorApprover: 承認結果を表示
+    deactivate Web

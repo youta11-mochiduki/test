@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph ECS["ECS"]
+        JavaAP["Spring Boot AP（ADOT Java Agent）"]
+    end
+    subgraph Lambda["Lambda"]
+        GoAP["Go/Gin AP（OpenTelemetry Go SDK）"]
+    end
+    subgraph Transfer["転送方式"]
+        JavaTransfer["直接送信/サイドカー等"]
+        GoTransfer["Lambda向け転送構成"]
+    end
+    Observability["X-Ray・CloudWatch"]
+
+    JavaAP -->|トレース情報| JavaTransfer
+    GoAP -->|トレース情報| GoTransfer
+    JavaTransfer --> Observability
+    GoTransfer --> Observability

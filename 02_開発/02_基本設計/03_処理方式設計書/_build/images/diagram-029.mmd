@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor AppUser as アプリユーザ
+    box モバイル端末
+        participant App as けんぽアプリ
+        participant MapSDK as 地図SDK
+    end
+    participant MapService as 地図表示サービス（Google Maps Platform）
+
+    Note over App: 現在地および検索・照会結果を取得済み
+    activate App
+    App ->> MapSDK: 取得した現在地を基に地図を初期化
+    activate MapSDK
+    MapSDK ->> MapService: 地図データを要求
+    activate MapService
+    MapService -->> MapSDK: 地図データ
+    deactivate MapService
+    MapSDK -->> App: 地図を描画
+    deactivate MapSDK
+    App ->> MapSDK: 検索・照会結果を地図に反映
+    activate MapSDK
+    deactivate MapSDK
+    App -->> AppUser: 地図を表示
+    deactivate App

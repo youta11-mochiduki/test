@@ -1,0 +1,33 @@
+sequenceDiagram
+    actor AppUser as アプリユーザ
+    box モバイル端末
+        participant InAppWeb as Webブラウザ（アプリ内）
+        participant MynaApp as マイナポータルアプリ
+    end
+    participant MynaBridge as マイナポータル連携基盤
+    participant Myna as マイナポータル
+
+    activate InAppWeb
+    InAppWeb ->> MynaBridge: 自己情報取得の開始要求
+    activate MynaBridge
+    MynaBridge -->> InAppWeb: 本人確認・同意画面へリダイレクト
+    deactivate MynaBridge
+    InAppWeb ->> MynaApp: マイナポータルアプリ連携
+    activate MynaApp
+    MynaApp ->> AppUser: 暗証番号入力とカード読み取りを要求
+    AppUser ->> MynaApp: 暗証番号入力とカード読み取り
+    MynaApp ->> Myna: 本人確認要求
+    activate Myna
+    Myna -->> MynaApp: 本人確認結果
+    deactivate Myna
+    MynaApp -->> InAppWeb: 連携画面へ復帰
+    deactivate MynaApp
+    AppUser ->> InAppWeb: 提供される情報の内容を確認して同意
+    InAppWeb ->> Myna: 情報提供に対する同意・認可
+    activate Myna
+    Myna -->> MynaBridge: 認可結果
+    deactivate Myna
+    activate MynaBridge
+    MynaBridge -->> InAppWeb: 事業者のリダイレクト先へ復帰
+    deactivate MynaBridge
+    deactivate InAppWeb

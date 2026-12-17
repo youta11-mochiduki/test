@@ -1,0 +1,18 @@
+{
+    "procurementTitle": "けんぽアプリバージョン１のアプリケーション開発\n及び基盤構築並びに保守業務一式",
+    "documentType": "基本設計書",
+    "documentTitle": "処理方式設計書",
+    "documentSubTitle": "別紙_ソフトウェアフレームワーク機能一覧",
+    "date": "2026/11/30",
+    "organization": "全国健康保険協会",
+    "revisionHistory": [
+        {
+            "version": "1.0",
+            "date": "2026/11/30",
+            "location": "-",
+            "reason": "新規作成",
+            "author": "望月",
+            "approver": "山浦"
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant AP as APIサーバ/バッチサーバ
+    participant DB as データストア
+
+    activate AP
+    AP->>DB: トランザクション開始
+    activate DB
+    DB-->>AP: 開始完了
+    deactivate DB
+
+    AP->>AP: 業務処理（データのCRUD含む）
+
+    alt 業務処理が正常終了
+        AP->>DB: コミット
+        activate DB
+        DB-->>AP: トランザクション終了
+        deactivate DB
+    else 業務処理中にエラー発生（ロールバック対象）
+        AP->>DB: ロールバック
+        activate DB
+        DB-->>AP: トランザクション終了
+        deactivate DB
+    end
+    deactivate AP

@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor Staff as 協会職員
+    participant Web as Webブラウザ
+    participant Static as 静的コンテンツ提供機能
+
+    Staff->>Web: 管理者Webアプリを開く
+    activate Web
+    Web->>Static: 静的Webコンテンツ取得
+    activate Static
+    Static-->>Web: HTML・JavaScript・CSS等
+    deactivate Static
+    Web->>Web: JavaScriptを実行・画面を描画
+    Web-->>Staff: 管理者Webアプリを表示
+    deactivate Web

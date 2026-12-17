@@ -1,0 +1,10 @@
+sequenceDiagram
+
+    participant Scheduler as スケジューラ
+    participant Batch as バッチサーバ
+
+    Scheduler->>Batch: スケジュール起動
+    activate Batch
+
+    Batch->>Batch: 業務処理を実行
+    deactivate Batch

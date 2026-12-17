@@ -1,0 +1,39 @@
+sequenceDiagram
+
+    participant InternetSystem as インターネット用システム基盤
+    box けんぽアプリクラウド基盤
+        participant Storage as 共有ストレージ
+        participant Event as イベント通知機能
+        participant Batch as バッチサーバ
+        participant DB as データストア
+    end
+
+    InternetSystem->>Storage: 結果ファイルを配置
+    activate Storage
+    Storage-->>InternetSystem: 配置結果
+    deactivate Storage
+
+    Storage-)Event: 結果ファイル配置イベント
+    activate Event
+    Event-)Batch: 取込処理を起動（ファイル情報）
+    activate Batch
+    deactivate Event
+
+    Batch->>Storage: 結果ファイル取得要求
+    activate Storage
+    Storage-->>Batch: 結果ファイル
+    deactivate Storage
+    Batch->>DB: 対応する連携情報を取得
+    activate DB
+    DB-->>Batch: 取得結果（連携情報）
+    deactivate DB
+    Batch->>Batch: 業務処理を実行
+    Batch->>DB: 連携処理結果を保存
+    activate DB
+    DB-->>Batch: 保存結果
+    deactivate DB
+    Batch->>Storage: 結果ファイルを削除
+    activate Storage
+    Storage-->>Batch: 削除結果
+    deactivate Storage
+    deactivate Batch

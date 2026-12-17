@@ -1,0 +1,29 @@
+sequenceDiagram
+
+    participant App as けんぽアプリ
+    participant Entry as API Gateway
+    participant Stream as Data Firehose
+    participant LogStore as S3
+
+    Note over App: 診断ログの記録・送信タイミング
+    activate App
+    App->>App: 診断ログを生成・保持
+    App->>Entry: 診断ログ送信
+    activate Entry
+    Note over Entry: 4.6 認証・認可を参照
+    Entry->>Stream: 診断ログ登録
+    activate Stream
+    Stream-->>Entry: 受付結果
+    deactivate Stream
+    Entry-->>App: 受付結果
+    deactivate Entry
+    App->>App: 送信完了を記録
+    deactivate App
+
+    Note over Stream,LogStore: 一定時間または一定容量ごとに配信
+    activate Stream
+    Stream->>LogStore: 診断ログ保存要求
+    activate LogStore
+    LogStore-->>Stream: 保存結果
+    deactivate LogStore
+    deactivate Stream

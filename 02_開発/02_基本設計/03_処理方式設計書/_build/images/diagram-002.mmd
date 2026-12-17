@@ -1,0 +1,28 @@
+sequenceDiagram
+
+    actor AppUser as アプリユーザ
+    participant App as けんぽアプリ
+    box けんぽアプリクラウド基盤
+        participant Entry as API受付（API Gateway）
+        participant API as APIサーバ（Lambda）
+        participant Queue as SQS
+    end
+
+    AppUser->>App: 画面操作
+    activate App
+    App->>Entry: 業務API要求
+    activate Entry
+    Note over Entry,API: 4.6 認証・認可を参照
+    Entry->>API: 実行依頼受付要求
+    activate API
+    API->>API: 入力チェック・業務上の受付可否判定
+    API->>Queue: 実行依頼を送信（処理種別・パラメータ・実行依頼ID）
+    activate Queue
+    Queue-->>API: 送信結果
+    deactivate Queue
+    API-->>Entry: 受付結果（実行依頼ID）
+    deactivate API
+    Entry-->>App: 受付結果（実行依頼ID）
+    deactivate Entry
+    App-->>AppUser: 受付結果表示
+    deactivate App

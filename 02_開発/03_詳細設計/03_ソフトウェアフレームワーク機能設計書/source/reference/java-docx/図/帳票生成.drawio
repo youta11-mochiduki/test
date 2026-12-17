@@ -1,0 +1,234 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/26.0.16 Chrome/132.0.6834.196 Electron/34.2.0 Safari/537.36" version="26.0.16">
+  <diagram name="ページ1" id="FueAjJ9TJ7JvN4Mx9xm3">
+    <mxGraphModel dx="1221" dy="717" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-1" value="&lt;div&gt;キーストア&lt;/div&gt;（AWS KMS）" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;" parent="1" vertex="1">
+          <mxGeometry x="1097" y="366" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-2" value="公開鍵&lt;div&gt;（外部から取得可能）&lt;/div&gt;" style="image;sketch=0;aspect=fixed;html=1;points=[];align=center;fontSize=12;image=img/lib/mscae/Key.svg;" parent="1" vertex="1">
+          <mxGeometry x="1229.5" y="265" width="31" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-3" value="秘密鍵&lt;div&gt;※外部からは取り出せない&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.key_management_service_external_key_store;" parent="1" vertex="1">
+          <mxGeometry x="1220" y="373" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-5" value="AWS SDK" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.tools_and_sdks;" parent="1" vertex="1">
+          <mxGeometry x="1000" y="376" width="58" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-6" value="&lt;div&gt;暗号関連ライブラリ&lt;/div&gt;（BouncyCastle）" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];gradientDirection=north;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#1E262E;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.general;" parent="1" vertex="1">
+          <mxGeometry x="1058" y="507" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-30" value="テスト時&lt;div&gt;利用&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-7" target="xDcu9E0KV-wT8Osy1lOm-16" edge="1">
+          <mxGeometry x="0.5893" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-31" value="本番時&lt;div&gt;利用&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-7" target="xDcu9E0KV-wT8Osy1lOm-9" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="661" y="547" />
+              <mxPoint x="590" y="547" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-7" value="&lt;div&gt;PDF署名ライブラリ&lt;/div&gt;（DSS）" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];gradientDirection=north;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#1E262E;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.general;" parent="1" vertex="1">
+          <mxGeometry x="632" y="429" width="58" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-9" value="本番向け証明書" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.credentials;" parent="1" vertex="1">
+          <mxGeometry x="562" y="727" width="56" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-27" value="配布" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-10" target="xDcu9E0KV-wT8Osy1lOm-9" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1225" y="717" />
+              <mxPoint x="1225" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-42" value="配布済" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-10" target="xDcu9E0KV-wT8Osy1lOm-40" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1334" y="867" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-10" value="&lt;div&gt;証明書発行機関&lt;/div&gt;（Cybertrust等&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;の&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;AATLメンバーの民間&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;企業&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;）&lt;/span&gt;&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.office_building;" parent="1" vertex="1">
+          <mxGeometry x="1302" y="637" width="64.1" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-17" value="生成" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-11" target="xDcu9E0KV-wT8Osy1lOm-16" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="732" y="637" />
+              <mxPoint x="732" y="637" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-25" value="生成" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="nPwwS29fFQxp98H5rJpS-1" target="xDcu9E0KV-wT8Osy1lOm-24" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-11" value="CSR&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;作成ツール&lt;/span&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.documents2;" parent="1" vertex="1">
+          <mxGeometry x="802" y="600" width="77.31" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-13" value="PAdES-B-B&lt;div&gt;での署名付与&lt;/div&gt;&lt;div&gt;API呼び出し&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-12" target="xDcu9E0KV-wT8Osy1lOm-7" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="589" y="405" />
+              <mxPoint x="589" y="458" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-29" value="署名作成API&lt;div&gt;呼び出し&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-12" target="5Rhvdb4jWMJjTNFGWfam-12" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="810" y="378" />
+              <mxPoint x="810" y="378" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-12" target="xDcu9E0KV-wT8Osy1lOm-14" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="412" y="407" />
+              <mxPoint x="412" y="407" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-12" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;署名付与&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;機能&lt;/span&gt;&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.documents2;" parent="1" vertex="1">
+          <mxGeometry x="469" y="333" width="77.31" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-15" value="PDF署名付与" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-14" target="xDcu9E0KV-wT8Osy1lOm-12" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-2" value="PDF帳票作成" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-14" target="5Rhvdb4jWMJjTNFGWfam-1" edge="1">
+          <mxGeometry x="0.4356" y="5" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="210" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-14" value="業務AP" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.source_code;" parent="1" vertex="1">
+          <mxGeometry x="256" y="336.78999999999996" width="63" height="86.21" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-16" value="テスト用&lt;div&gt;証明書&lt;/div&gt;&lt;div&gt;（自己署名証明書）&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.credentials;" parent="1" vertex="1">
+          <mxGeometry x="684" y="613" width="56" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-18" value="&lt;div&gt;キーペア作成&lt;/div&gt;&lt;div&gt;&amp;amp;&lt;/div&gt;&lt;div&gt;公開鍵取得&lt;/div&gt;&lt;div&gt;&amp;amp;&lt;/div&gt;署名作成API&lt;div&gt;呼出し&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-11" target="5Rhvdb4jWMJjTNFGWfam-12" edge="1">
+          <mxGeometry x="-0.265" relative="1" as="geometry">
+            <mxPoint x="852" y="507" as="sourcePoint" />
+            <Array as="points">
+              <mxPoint x="852" y="405" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-5" target="xDcu9E0KV-wT8Osy1lOm-1" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-22" value="キー仕様：ECC_NIST_P256" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+          <mxGeometry x="1071" y="295" width="130" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-23" value="CSRおよび&lt;div&gt;自己署名証明書生成&lt;div&gt;のAPI呼び出し&lt;/div&gt;&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-11" target="xDcu9E0KV-wT8Osy1lOm-6" edge="1">
+          <mxGeometry x="0.2923" y="22" relative="1" as="geometry">
+            <mxPoint x="902" y="617" as="sourcePoint" />
+            <Array as="points">
+              <mxPoint x="970" y="607" />
+              <mxPoint x="970" y="537" />
+            </Array>
+            <mxPoint x="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-26" value="証明書発行申請" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-24" target="xDcu9E0KV-wT8Osy1lOm-10" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-24" value="CSR&lt;div&gt;（証明書署名要求）&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.document;" parent="1" vertex="1">
+          <mxGeometry x="1105" y="617" width="43.12" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-41" value="&lt;div&gt;署名&lt;span style=&quot;background-color: light-dark(#ffffff, var(--ge-dark-color, #121212)); color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;検証&lt;/span&gt;&lt;/div&gt;&lt;div&gt;に利用&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-32" target="xDcu9E0KV-wT8Osy1lOm-40" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-32" value="AcrobatReader&lt;div&gt;※PDFを表示&lt;/div&gt;&lt;div&gt;※署名がある場合は&lt;/div&gt;&lt;div&gt;検証器を用いて&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;署名検証&lt;/span&gt;&lt;/div&gt;" style="dashed=0;outlineConnect=0;html=1;align=center;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;shape=mxgraph.webicons.adobe_pdf;fillColor=#F40C0C;gradientColor=#610603" parent="1" vertex="1">
+          <mxGeometry x="252" y="839" width="69" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-34" value="PDF&lt;div&gt;帳票&lt;/div&gt;" style="whiteSpace=wrap;html=1;shape=mxgraph.basic.document" parent="1" vertex="1">
+          <mxGeometry x="363" y="326" width="39" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-39" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-35" target="xDcu9E0KV-wT8Osy1lOm-32" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-35" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;PDF帳票&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;または&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;署名付きPDF帳票&lt;/span&gt;&lt;/div&gt;" style="whiteSpace=wrap;html=1;shape=mxgraph.basic.document" parent="1" vertex="1">
+          <mxGeometry x="253" y="600" width="69" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-36" value="帳票返却" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-14" target="xDcu9E0KV-wT8Osy1lOm-35" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-38" value="&lt;div&gt;署名付き&lt;/div&gt;PDF帳票" style="whiteSpace=wrap;html=1;shape=mxgraph.basic.document" parent="1" vertex="1">
+          <mxGeometry x="390" y="417" width="51" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="xDcu9E0KV-wT8Osy1lOm-40" value="CA証明書&lt;div&gt;※信頼済の&lt;/div&gt;&lt;div&gt;ルート証明書として&lt;/div&gt;&lt;div&gt;AcrobatReaderで管理&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.credentials;" parent="1" vertex="1">
+          <mxGeometry x="432" y="833" width="56" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="nPwwS29fFQxp98H5rJpS-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="xDcu9E0KV-wT8Osy1lOm-11" target="nPwwS29fFQxp98H5rJpS-1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="879" y="645" as="sourcePoint" />
+            <mxPoint x="1105" y="647" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nPwwS29fFQxp98H5rJpS-1" value="KMSから取得した&lt;div&gt;公開鍵&lt;/div&gt;" style="image;sketch=0;aspect=fixed;html=1;points=[];align=center;fontSize=12;image=img/lib/mscae/Key.svg;" parent="1" vertex="1">
+          <mxGeometry x="920" y="621.5" width="31" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="5Rhvdb4jWMJjTNFGWfam-1" target="5Rhvdb4jWMJjTNFGWfam-5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="5Rhvdb4jWMJjTNFGWfam-1" target="xDcu9E0KV-wT8Osy1lOm-14" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="245" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-1" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;帳票作成機能&lt;/span&gt;&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.documents2;" parent="1" vertex="1">
+          <mxGeometry x="480" y="165" width="77.31" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-5" value="&lt;div&gt;帳票作成ライブラリ&lt;/div&gt;（Japser Reports）" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];gradientDirection=north;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#1E262E;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.general;" parent="1" vertex="1">
+          <mxGeometry x="640" y="180" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-7" value="帳票&lt;div&gt;様式&lt;/div&gt;" style="whiteSpace=wrap;html=1;shape=mxgraph.basic.document" parent="1" vertex="1">
+          <mxGeometry x="363" y="140" width="39" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-8" value="&lt;div&gt;帳票&lt;/div&gt;データ" style="whiteSpace=wrap;html=1;shape=mxgraph.basic.document" parent="1" vertex="1">
+          <mxGeometry x="410" y="140" width="39" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-10" value="PDF&lt;div&gt;帳票&lt;/div&gt;" style="whiteSpace=wrap;html=1;shape=mxgraph.basic.document" parent="1" vertex="1">
+          <mxGeometry x="410" y="255" width="39" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="5Rhvdb4jWMJjTNFGWfam-12" target="xDcu9E0KV-wT8Osy1lOm-5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-12" value="鍵管理機能" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.documents2;" parent="1" vertex="1">
+          <mxGeometry x="890" y="360" width="77.31" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="5Rhvdb4jWMJjTNFGWfam-14" target="xDcu9E0KV-wT8Osy1lOm-32" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-16" value="帳票作成&lt;div&gt;要求&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="5Rhvdb4jWMJjTNFGWfam-14" target="xDcu9E0KV-wT8Osy1lOm-14" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-14" value="利用者" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;" parent="1" vertex="1">
+          <mxGeometry x="140" y="844" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-18" value="S3" style="fillColor=none;strokeColor=#5A6C86;dashed=1;verticalAlign=top;fontStyle=0;fontColor=#5A6C86;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="474" y="592" width="316" height="233" as="geometry" />
+        </mxCell>
+        <mxCell id="5Rhvdb4jWMJjTNFGWfam-17" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" parent="1" vertex="1">
+          <mxGeometry x="474" y="592" width="48" height="48" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

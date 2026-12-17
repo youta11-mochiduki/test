@@ -1,0 +1,4 @@
+0000000000000000000000000000000000000000 77495163473dad6b273777c615ae61c52929bcc4 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1796201482 +0900	fetch: storing head
+77495163473dad6b273777c615ae61c52929bcc4 0db2fb37bad826020d5fd9c2df38ff9486655955 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1796867369 +0900	fetch --prune origin: fast-forward
+0db2fb37bad826020d5fd9c2df38ff9486655955 8b5b3872c4f4e8a629cd15aad1c209790d0b2569 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1796881158 +0900	fetch: fast-forward
+8b5b3872c4f4e8a629cd15aad1c209790d0b2569 4a90b67b5cacd34fc71231ff373189c6ba76bd3c Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1796956987 +0900	fetch: fast-forward

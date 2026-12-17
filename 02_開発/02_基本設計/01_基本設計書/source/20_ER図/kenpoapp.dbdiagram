@@ -1,0 +1,407 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "t_subscriber_authentication",
+        "schemaName": "public",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "t_subscriber_auth_registration_availability_notice",
+        "schemaName": "public",
+        "x": 568,
+        "y": 0
+      },
+      {
+        "name": "t_app_user_authentication",
+        "schemaName": "public",
+        "x": 563.9970703125,
+        "y": 1573.4345262898612
+      },
+      {
+        "name": "t_app_user_session",
+        "schemaName": "public",
+        "x": 1904,
+        "y": 0
+      },
+      {
+        "name": "t_app_user_account_status",
+        "schemaName": "public",
+        "x": 2344,
+        "y": 0
+      },
+      {
+        "name": "t_app_user",
+        "schemaName": "public",
+        "x": 2744,
+        "y": 0
+      },
+      {
+        "name": "t_app_user_passkey_settings",
+        "schemaName": "public",
+        "x": 0,
+        "y": 400
+      },
+      {
+        "name": "t_app_user_notification_settings",
+        "schemaName": "public",
+        "x": 568,
+        "y": 304
+      },
+      {
+        "name": "t_app_user_text_to_speech_settings",
+        "schemaName": "public",
+        "x": 551.3259991666067,
+        "y": 1778.2876572372813
+      },
+      {
+        "name": "t_app_user_audio_app_integration_settings",
+        "schemaName": "public",
+        "x": 1904,
+        "y": 208
+      },
+      {
+        "name": "m_app_user_notice",
+        "schemaName": "public",
+        "x": 2344,
+        "y": 176
+      },
+      {
+        "name": "m_app_user_article",
+        "schemaName": "public",
+        "x": 2744,
+        "y": 272
+      },
+      {
+        "name": "t_app_user_terms_of_service_consent",
+        "schemaName": "public",
+        "x": 0,
+        "y": 616
+      },
+      {
+        "name": "t_app_user_privacy_policy_consent",
+        "schemaName": "public",
+        "x": 568,
+        "y": 520
+      },
+      {
+        "name": "t_app_user_insight_response_history",
+        "schemaName": "public",
+        "x": 561.93798828125,
+        "y": 1939.7282643950205
+      },
+      {
+        "name": "t_app_user_health_insurance_eligibility",
+        "schemaName": "public",
+        "x": 1904,
+        "y": 360
+      },
+      {
+        "name": "t_app_user_eligibility_certificate_handling",
+        "schemaName": "public",
+        "x": 2344,
+        "y": 424
+      },
+      {
+        "name": "t_app_user_simulation_parameters",
+        "schemaName": "public",
+        "x": 2744,
+        "y": 488
+      },
+      {
+        "name": "t_app_user_application_status",
+        "schemaName": "public",
+        "x": 0,
+        "y": 760
+      },
+      {
+        "name": "t_app_user_health_checkup_schedule",
+        "schemaName": "public",
+        "x": 568,
+        "y": 664
+      },
+      {
+        "name": "t_app_user_health_checkup_result_entry",
+        "schemaName": "public",
+        "x": 1070.5593928422609,
+        "y": -23.611381884987793
+      },
+      {
+        "name": "t_app_user_health_checkup_result",
+        "schemaName": "public",
+        "x": 1904,
+        "y": 1016
+      },
+      {
+        "name": "t_app_user_survey_response",
+        "schemaName": "public",
+        "x": 2344,
+        "y": 568
+      },
+      {
+        "name": "t_app_user_event_registration",
+        "schemaName": "public",
+        "x": 2744,
+        "y": 696
+      },
+      {
+        "name": "m_data_communication_control",
+        "schemaName": "public",
+        "x": 0,
+        "y": 968
+      },
+      {
+        "name": "m_screen_transition_control",
+        "schemaName": "public",
+        "x": 568,
+        "y": 904
+      },
+      {
+        "name": "m_assigned_group",
+        "schemaName": "public",
+        "x": 3218.961827264072,
+        "y": 825.974825400557
+      },
+      {
+        "name": "m_api_authentication_credentials",
+        "schemaName": "public",
+        "x": 1904,
+        "y": 1128
+      },
+      {
+        "name": "m_retry_limit",
+        "schemaName": "public",
+        "x": 2344,
+        "y": 808
+      },
+      {
+        "name": "m_timeout_duration",
+        "schemaName": "public",
+        "x": 2744,
+        "y": 936
+      },
+      {
+        "name": "m_job",
+        "schemaName": "public",
+        "x": 0,
+        "y": 1272
+      },
+      {
+        "name": "t_job_status",
+        "schemaName": "public",
+        "x": 568,
+        "y": 1176
+      },
+      {
+        "name": "t_user_session",
+        "schemaName": "public",
+        "x": 3223.3312722820197,
+        "y": 1095.143846784504
+      },
+      {
+        "name": "t_access_token",
+        "schemaName": "public",
+        "x": 3533.8373229570234,
+        "y": 1095.143846784504
+      },
+      {
+        "name": "t_oauth2_authorization_request",
+        "schemaName": "public",
+        "x": 2344,
+        "y": 952
+      },
+      {
+        "name": "t_oauth2_authentication_context",
+        "schemaName": "public",
+        "x": 2751.76681087221,
+        "y": 1098.1225587018234
+      },
+      {
+        "name": "t_oauth2_authorized_client",
+        "schemaName": "public",
+        "x": 0,
+        "y": 1456
+      },
+      {
+        "name": "t_sqs_transaction_mngm",
+        "schemaName": "public",
+        "x": 568,
+        "y": 1392
+      },
+      {
+        "name": "m_stop_async",
+        "schemaName": "public",
+        "x": 3234.2781725471614,
+        "y": 1456
+      },
+      {
+        "name": "t_job_duplicate_control",
+        "schemaName": "public",
+        "x": 2251.177749235548,
+        "y": 1443.5272151741556
+      },
+      {
+        "name": "t_sfn_send_result",
+        "schemaName": "public",
+        "x": 2247.5216058036367,
+        "y": 1301.220297107514
+      },
+      {
+        "name": "batch_job_instance",
+        "schemaName": "public",
+        "x": 2719.2865662082586,
+        "y": 1477.2318478061059
+      },
+      {
+        "name": "batch_job_execution",
+        "schemaName": "public",
+        "x": 2710.3554138645086,
+        "y": 1733.2906320939085
+      },
+      {
+        "name": "batch_job_execution_params",
+        "schemaName": "public",
+        "x": 3152.576877642696,
+        "y": 2018.1500153497527
+      },
+      {
+        "name": "batch_job_execution_context",
+        "schemaName": "public",
+        "x": 3155.06035246475,
+        "y": 1733.2906320939085
+      },
+      {
+        "name": "batch_step_execution",
+        "schemaName": "public",
+        "x": 2247.5216058036367,
+        "y": 1712.7823683818194
+      },
+      {
+        "name": "batch_step_execution_context",
+        "schemaName": "public",
+        "x": 2251.177749235548,
+        "y": 2405.86749874226
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [
+      {
+        "firstFieldNames": [
+          "session_id"
+        ],
+        "firstTableName": "t_oauth2_authentication_context",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "session_id"
+        ],
+        "secondTableName": "t_user_session",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "job_instance_id"
+        ],
+        "firstTableName": "t_sfn_send_result",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "job_instance_id"
+        ],
+        "secondTableName": "batch_job_instance",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "job_instance_id"
+        ],
+        "firstTableName": "batch_job_execution",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "job_instance_id"
+        ],
+        "secondTableName": "batch_job_instance",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "job_execution_id"
+        ],
+        "firstTableName": "batch_job_execution_params",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "job_execution_id"
+        ],
+        "secondTableName": "batch_job_execution",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "job_execution_id"
+        ],
+        "firstTableName": "batch_job_execution_context",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "job_execution_id"
+        ],
+        "secondTableName": "batch_job_execution",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "job_execution_id"
+        ],
+        "firstTableName": "batch_step_execution",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "job_execution_id"
+        ],
+        "secondTableName": "batch_job_execution",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "step_execution_id"
+        ],
+        "firstTableName": "batch_step_execution_context",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "step_execution_id"
+        ],
+        "secondTableName": "batch_step_execution",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      }
+    ],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

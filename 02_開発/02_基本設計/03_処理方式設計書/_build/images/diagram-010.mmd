@@ -1,0 +1,27 @@
+sequenceDiagram
+
+    actor AppUser as アプリユーザ
+    box モバイル端末
+        participant App as けんぽアプリ
+        participant SDK as Firebase Analytics SDK
+    end
+    participant Analytics as GA4
+
+    loop 収集対象の画面表示・操作の発生時
+        AppUser->>App: 画面表示・操作
+        activate App
+        App->>SDK: イベント記録
+        activate SDK
+        SDK->>SDK: イベントの蓄積
+        SDK-->>App: 記録完了
+        deactivate SDK
+        deactivate App
+    end
+
+    Note over SDK: SDKの送信タイミング
+    activate SDK
+    SDK-)Analytics: イベント送信
+    deactivate SDK
+    activate Analytics
+    Analytics->>Analytics: イベントの収集・分析
+    deactivate Analytics

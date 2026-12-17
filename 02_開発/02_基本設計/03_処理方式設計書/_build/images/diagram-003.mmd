@@ -1,0 +1,25 @@
+sequenceDiagram
+
+    box けんぽアプリクラウド基盤
+        participant Queue as SQS
+        participant ESM as イベントソースマッピング（AWS管理）
+        participant AP as 業務処理（Lambda）
+    end
+
+    activate ESM
+    ESM->>Queue: 実行依頼を取得
+    activate Queue
+    Queue-->>ESM: 実行依頼（1件または複数件）
+    deactivate Queue
+
+    ESM->>AP: 業務処理要求
+    activate AP
+    AP->>AP: 処理種別に応じた業務処理を実行
+    AP-->>ESM: 処理完了
+    deactivate AP
+
+    ESM->>Queue: 処理済みメッセージを削除
+    activate Queue
+    Queue-->>ESM: 削除結果
+    deactivate Queue
+    deactivate ESM

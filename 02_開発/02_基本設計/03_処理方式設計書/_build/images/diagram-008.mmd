@@ -1,0 +1,42 @@
+sequenceDiagram
+
+    actor AppUser as アプリユーザ
+    participant App as けんぽアプリ
+    participant Entry as API受付（API Gateway）
+    participant Stream as ストリーミングデータ配信機能（Data Firehose）
+    participant LogStore as 操作ログ保管領域（S3）
+
+    loop 記録対象の操作が発生するたび
+        AppUser->>App: 画面表示・ボタン操作
+        activate App
+        App->>App: 操作ログを生成・蓄積
+        deactivate App
+    end
+
+    Note over App: 日次の送信タイミング
+    activate App
+
+    App->>Entry: 操作ログ送信
+    activate Entry
+    Note over Entry: 4.6 認証・認可を参照
+    Entry->>Stream: 操作ログ登録
+    activate Stream
+    Stream-->>Entry: 受付結果
+    deactivate Stream
+    Entry-->>App: 受付結果
+    deactivate Entry
+
+    alt 受付完了
+        App->>App: 送信完了を記録
+    else 受付失敗
+        App->>App: 対象ログを保持
+    end
+    deactivate App
+
+    Note over Stream,LogStore: 受付した操作ログを一定時間または一定容量ごとに配信
+    activate Stream
+    Stream->>LogStore: 操作ログ保存要求
+    activate LogStore
+    LogStore-->>Stream: 保存結果
+    deactivate LogStore
+    deactivate Stream

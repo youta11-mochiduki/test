@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor AppUser as アプリユーザ
+    box モバイル端末
+        participant App as けんぽアプリ
+        participant InAppWeb as Webブラウザ（アプリ内）
+    end
+
+    activate InAppWeb
+    InAppWeb->>App: URLスキームで連携識別子を引き渡し、連携画面を終了
+    deactivate InAppWeb
+    activate App
+    App->>AppUser: 取得待ち画面を表示
+    App->>App: 取得状況の照会を開始（4.3.5）
+    deactivate App

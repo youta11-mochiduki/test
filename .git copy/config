@@ -1,0 +1,32 @@
+[core]
+	repositoryformatversion = 0
+	filemode = false
+	bare = false
+	logallrefupdates = true
+	symlinks = false
+	ignorecase = true
+[remote "origin"]
+	url = https://pmwbv-portalv002.almcloud.nttdata.com/ads/7217VGdHpf/kenpoapp/_git/project-docs
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "main"]
+	remote = origin
+	merge = refs/heads/main
+	vscode-merge-base = origin/main
+[credential]
+	helper = manager
+	provider = generic
+	allowWindowsAuth = false
+[http]
+	emptyAuth = false
+[branch "feature/appp-prepare-framework-feature-design"]
+	remote = origin
+	merge = refs/heads/feature/appp-prepare-framework-feature-design
+	vscode-merge-base = origin/feature/appp-prepare-framework-feature-design
+[branch "feature/apinfra/architecture-design-doc-v0"]
+	vscode-merge-base = origin/main
+	remote = origin
+	merge = refs/heads/feature/apinfra/architecture-design-doc-v0
+[branch "feature/apinfra/update-architecture-design-doc"]
+	vscode-merge-base = origin/main
+	remote = origin
+	merge = refs/heads/feature/apinfra/update-architecture-design-doc

@@ -1,0 +1,46 @@
+sequenceDiagram
+    box モバイル端末
+        participant App as けんぽアプリ
+    end
+    box けんぽアプリクラウド基盤
+        participant Entry as API受付（API Gateway）
+        participant API as APIサーバ（Lambda）
+        participant DB as データストア
+    end
+    participant MynaBridge as マイナポータル連携基盤
+
+    loop 画面表示中かつ取得完了・取得不可・待機上限到達まで
+        activate App
+        App->>Entry: 取得状況・結果の照会（連携識別子）
+        activate Entry
+        Entry->>API: 要求転送
+        activate API
+        API->>DB: アプリユーザに紐付く受付情報を取得
+        activate DB
+        DB-->>API: 受付情報
+        deactivate DB
+        API->>MynaBridge: 自己情報の提供要求（受付識別子）
+        activate MynaBridge
+        MynaBridge-->>API: 処理状況・取得情報（完了時）
+        deactivate MynaBridge
+
+        alt 情報取得が完了
+            API->>API: 取得情報を復号
+            API->>DB: 自己情報を保存・連携状態を完了に更新
+            activate DB
+            DB-->>API: 保存・更新結果
+            deactivate DB
+            API-->>Entry: 完了・自己情報
+        else 連携基盤で処理中
+            API-->>Entry: 処理中
+        else 取得不可・有効期限切れ
+            API-->>Entry: 取得不可・理由
+        end
+        deactivate API
+
+        Entry-->>App: 処理状況・取得結果
+        deactivate Entry
+        App->>App: 結果を表示し、処理中の場合のみ一定時間後に再照会
+        deactivate App
+    end
+    Note over App: 画面離脱・バックグラウンド移行時は照会を停止

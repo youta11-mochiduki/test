@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant App as けんぽアプリ
+    participant Push as プッシュ通知配信サービス（FCM）
+    participant Entry as API受付（API Gateway）
+    participant API as APIサーバ（Lambda）
+    participant DB as データストア
+
+    Note over App: 初回起動時等・通知先識別子の変更時
+    activate App
+    App->>Push: FCM SDKによる通知先識別子の取得・更新
+    activate Push
+    Push-->>App: 通知先識別子
+    deactivate Push
+    App->>Entry: 通知先登録・更新要求
+    activate Entry
+    Entry->>API: 通知先識別子・アプリユーザ情報
+    activate API
+    API->>DB: 通知先識別子・アプリユーザの紐付け・更新日時を保存
+    activate DB
+    DB-->>API: 登録・更新結果
+    deactivate DB
+    API-->>Entry: 登録・更新結果
+    deactivate API
+    Entry-->>App: 登録・更新結果
+    deactivate Entry
+    deactivate App

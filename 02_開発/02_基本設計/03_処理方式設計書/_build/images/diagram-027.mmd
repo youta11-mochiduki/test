@@ -1,0 +1,53 @@
+sequenceDiagram
+    actor AppUser as アプリユーザ
+    participant App as けんぽアプリ
+    participant Entry as API受付（API Gateway）
+    participant API as APIサーバ（Lambda）
+    participant DB as データストア
+
+    AppUser->>App: お知らせ一覧を開く
+    activate App
+    App->>Entry: お知らせ一覧取得要求
+    activate Entry
+    Entry->>API: お知らせ一覧取得要求
+    activate API
+    API->>DB: 当該アプリユーザに配信済のお知らせ一覧を取得
+    activate DB
+    DB-->>API: 取得結果（お知らせ一覧）
+    deactivate DB
+    API-->>Entry: お知らせ一覧
+    deactivate API
+    Entry-->>App: お知らせ一覧
+    deactivate Entry
+    App-->>AppUser: お知らせ一覧を表示
+    deactivate App
+
+    AppUser->>App: 対象のお知らせを選択
+    activate App
+    App->>Entry: お知らせ詳細取得要求
+    activate Entry
+    Entry->>API: お知らせ詳細取得要求
+    activate API
+    API->>DB: 当該アプリユーザに配信済の対象お知らせを取得
+    activate DB
+    DB-->>API: 取得結果（お知らせ詳細）
+    deactivate DB
+    API-->>Entry: お知らせ詳細
+    deactivate API
+    Entry-->>App: お知らせ詳細
+    deactivate Entry
+    App-->>AppUser: お知らせ詳細を表示
+
+    App->>Entry: 閲覧状態更新要求
+    activate Entry
+    Entry->>API: 閲覧状態更新要求
+    activate API
+    API->>DB: 当該アプリユーザの対象お知らせを既読に更新
+    activate DB
+    DB-->>API: 更新結果
+    deactivate DB
+    API-->>Entry: 更新結果
+    deactivate API
+    Entry-->>App: 更新結果
+    deactivate Entry
+    deactivate App

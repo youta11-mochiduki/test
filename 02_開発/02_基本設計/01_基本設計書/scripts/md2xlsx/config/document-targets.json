@@ -1,0 +1,24 @@
+{
+  "headerBandLabelFields": {
+    "作成者": "author",
+    "作成日": "date",
+    "更新者": "author",
+    "更新日": "date"
+  },
+  "revisionHistoryColumnOrder": ["version", "date", "location", "reason", "author", "approver"],
+  "revisionHistoryHeaders": ["版数", "制改訂日付", "変更箇所（例：項番、章項節）", "変更理由・変更内容", "変更者", "承認者"],
+  "targets": [
+    { "name": "業務一覧", "sourceDir": "01_基本設計/02_業務一覧", "template": "業務一覧.xlsx", "printLastColumn": "BQ" },
+    { "name": "アクター定義書", "sourceDir": "01_基本設計/03_アクター定義書", "template": "アクター定義書.xlsx", "printLastColumn": "BQ" },
+    { "name": "ビジネスルール一覧", "sourceDir": "01_基本設計/06_ビジネスルール一覧", "template": "ビジネスルール一覧.xlsx", "printLastColumn": "BQ" },
+    { "name": "機能一覧", "sourceDir": "01_基本設計/08_機能一覧", "template": "機能一覧.xlsx", "printLastColumn": "BQ" },
+    { "name": "画面一覧", "sourceDir": "01_基本設計/10_画面一覧", "template": "画面一覧.xlsx" },
+    { "name": "ファイル一覧", "sourceDir": "01_基本設計/13_ファイル一覧", "template": "ファイル一覧.xlsx", "printLastColumn": "BQ" },
+    { "name": "メール一覧", "sourceDir": "01_基本設計/15_メール一覧", "template": "メール一覧.xlsx" },
+    { "name": "プッシュ通知一覧", "sourceDir": "01_基本設計/16_プッシュ通知一覧", "template": "プッシュ通知一覧.xlsx" },
+    { "name": "外部インタフェース一覧", "sourceDir": "01_基本設計/17_外部インタフェース一覧", "template": "外部インタフェース一覧.xlsx" },
+    { "name": "サブジェクトエリア定義書", "sourceDir": "01_基本設計/19_サブジェクトエリア定義書", "template": "サブジェクトエリア定義書.xlsx" },
+    { "name": "ドメイン定義書", "sourceDir": "01_基本設計/23_ドメイン定義書", "template": "ドメイン定義書.xlsx", "printLastColumn": "BQ", "verticalMergeExcludedHeaders": ["分類"] },
+    { "name": "コード値定義書", "sourceDir": "01_基本設計/24_コード値定義書", "template": "コード値定義書.xlsx", "printLastColumn": "BQ" }
+  ]
+}

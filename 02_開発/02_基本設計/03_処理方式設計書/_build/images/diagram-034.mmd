@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor AppUser as アプリユーザ
+    participant App as けんぽアプリ
+    participant Entry as API受付（API Gateway）
+    participant API as APIサーバ（Lambda）
+    participant DB as データストア
+
+    AppUser->>App: 業務操作
+    activate App
+    App->>Entry: 業務処理要求（アクセストークン）
+    activate Entry
+    Entry->>Entry: アクセストークン検証・共通スコープ確認
+    Note over Entry,API: Cognito User Pools Authorizerによる確認成功時
+    Entry->>API: 業務処理要求（検証済みのアプリユーザ情報）
+    activate API
+    API->>DB: 認可に必要な情報を取得
+    activate DB
+    DB-->>API: 権限・対象データの属性
+    deactivate DB
+    API->>API: アプリユーザ・対象データに応じた権限確認
+
+    alt 権限あり
+        API->>API: 業務処理
+        API-->>Entry: 処理結果
+    else 権限不足
+        API-->>Entry: 認可エラー
+    end
+    deactivate API
+    Entry-->>App: 処理結果または認可エラー
+    deactivate Entry
+    App-->>AppUser: 結果を表示
+    deactivate App

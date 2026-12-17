@@ -1,0 +1,304 @@
+= FW_G_COMMON_01 オンラインAP実行制御（API Gateway）
+:sectnums: 
+:toc:
+:toclevel: 2
+
+== 機能概要
+
+=== 概要
+
+起動契機がAPI Gatewayの場合に、外部のサーバからのAPI処理要求に対して、Lambdaで該当のビジネスロジックを実行し応答を返却する一連の制御機能を提供する。
+
+=== 前提条件
+
+前提条件を以下に示す。 
+
+* AP実行制御のセットアップ +
+Lambdaへのリクエストを契機に機能（メイン）の初期化処理が呼ばれ、メイン処理が実行される。 +
+初期化処理ではハンドラ、AP実行制御、サービスのセットアップ処理を呼び出すこと。 +
+また、セットアップ処理はコールドスタート時のみ呼び出される。 
+
+* AP実行制御のハンドラ +
+AP実行制御のハンドラを介しサービスが呼び出されるため機能（ハンドラ）からAP実行制御のハンドラを呼び出すこと。 
+
+
+
+=== 利用ライブラリ
+
+利用ライブラリを以下に示す。
+
+.利用ライブラリ
+[cols = "1,7,7"]
+[options="header"]
+|===
+^|No ^|ライブラリ ^|説明
+|1 |github.com/aws/aws-lambda-go |AWSのLambda機能を使用する。
+|2 |github.com/aws/aws-sdk-go-v2 |AWSのサービスを利用する。
+|3 |github.com/cockroachdb/errors |エラーにデバッグ情報やスタック情報を追加する。
+|4 |github.com/gin-contrib/cors |Ginフレームワーク用のCORS（クロスオリジンリソースシェアリング）ミドルウェアを提供する。
+|5 |github.com/gin-gonic/gin |HTTP Webフレームワーク（Ginフレームワーク）本体。
+|6 |github.com/awslabs/aws-lambda-go-api-proxy/gin |GinフレームワークをLambdaで動作させるためのアダプタ。
+
+|===
+
+=== コンポーネント
+
+==== コンポーネント図 
+
+コンポーネントの相関図を以下に示す。 
+
+image:images/appcontrol_component.png[,] 
+
+==== コンポーネント一覧 
+
+コンポーネント一覧を以下に示す。
+
+[cols = "1,7,7"]
+[options="header"]
+|===
+
+^|No ^|コンポーネント名 ^|説明
+
+|1 |（Handler） |ハンドラ。 +
+直接サービスを呼び出すのではなく、各種AP実行制御のハンドラを介してサービスを呼び出す。
+|2 |ビジネスロジック |ビジネスロジック。 +
+ビジネスロジックの構造体。ビジネスロジックの関数、フィールドを使用するため、ビジネスロジック毎に実装する。
+|3 |HandlerInterceptor |ハンドラからサービスを呼び出す際に、集約例外ハンドリングなどの共通の前後処理を実行するインタセプタ。
+|4 |APILambdaHandler |API GatewayトリガのLambdaハンドラ。 +
+インタセプタから呼び出され、Ginフレームワークを使用してAPIリクエストを処理する。
+|5 |AsyncLambdaHandler |SQSトリガのLambdaハンドラ。 +
+インタセプタから呼び出され、メッセージIDの重複チェックやメッセージ処理を行うサービスを呼び出す。 +
+※ディレード処理AP実行制御（SQS）で使用。
+|6 |SimpleLambdaHandler |その他を実行契機とするLambdaハンドラ。 +
+インタセプタから呼び出され、各種業務サービスを呼び出す。 +
+※バッチAP実行制御（EventBridge）、フロー処理AP実行制御（Step Functions）、ストリーム処理AP実行制御（Streams）で使用。
+|7 |QueueMessageId |AsyncLambdaHandlerで使用され、受信したメッセージに紐づくメッセージID、メッセージステータスのチェックに使用される。 +
+処理が完了したメッセージを重複して処理しないようにするためにも使用される。
+|8 |DuplicationCheck |SimpleLambdaHandlerで使用され、処理が重複実行されないようにする。
+|9 |commoncontext |APILambdaHandler及びSimpleLambdaHandlerでは、既定のコンテキストを使用し、関数実行をするために使用される。 +
+AsyncLambdaHandlerでは、メッセージIDの重複チェックやメッセージ処理に使用される。 +
+|10 |env |Ginフレームワークの実行環境に関する情報を管理する。 +
+本番相当の動作環境では「gin.ReleaseMode」を設定し、それ以外の動作環境では「gin.DebugMode」を設定する。
+|11 |Logger |開始ログ、終了ログ、エラーログを出力するために使用される。
+|12 |Message |ログ出力時のメッセージを取得するために使用される。
+|13 |appConfigConfig |Ginフレームワークの実行環境に関する設定情報を管理する。
+|14 |ErrorResponses |APILambdaHandlerで使用され、APIのエラーレスポンス定義を管理する。
+|15 |ApiResponseFormatter |APILambdaHandlerで使用され、レスポンスデータを成形する。
+|16 |idempotency |SimpleLambdaHandlerで使用され、処理の冪等性を担保する。
+|17 |Transaction |AsyncLambdaHandlerで使用され、メッセージ処理時のトランザクション管理を行う。
+|18 |MessageManager |AsyncLambdaHandlerで使用され、メッセージIDの重複チェックやメッセージ処理を行う。
+|19 |github.com/aws/aws-lambda-go |Lambdaと連携する。
+|20 |github.com/aws/aws-sdk-go-v2 |AWSのサービスを使用する。
+|21 |github.com/cockroachdb/error |エラーにデバッグ情報やスタック情報を追加する。
+|22 |github.com/gin-contrib/cors |Ginフレームワーク用のCORSミドルウェアを使用する。
+|23 |github.com/gin-gonic/gin |Ginフレームワークを使用する。
+|24 |github.com/awslabs/aws-lambda-go-api-proxy |GinフレームワークをLambdaで動作させるためのアダプタを使用する。
+
+
+|===
+
+
+== 機能詳細
+
+=== API仕様
+
+オンラインAP実行制御のAPI仕様を以下に示す。
+
+|===
+^|No	^|関数名 ^|関数説明 ^|引数/戻値 ^|型 ^|論理項目名 ^|備考
+.3+|1
+.3+|GetDefaultGinEngine
+.3+|Ginフレームワークのエンジンインスタンスを生成し、各種ミドルウェアを設定して返却する。 +
+|引数
+|api.ErrorResponses
+|エラー応答情報
+|エラーレスポンスのインターフェイス。エラー時、業務側でレスポンスを生成するため、エラー用のインターフェイスを渡す。
+|引数
+|corsCofig
+|CORS設定
+|CORS設定がある場合、CORSミドルウェアを設定する。
+|戻値
+|*gin.Engine
+|Ginエンジン
+|ミドルウェアが設定されたGinエンジンを返却する。
+
+.3+|2 
+.3+|Handle
+.3+|APIGatewayトリガのLambdaハンドラを生成し、リクエスト処理・エラーハンドリング・ロギングを行う。 
+|引数 
+|*ginadapter.GinLambda 
+|Ginフレームワーク用アダプタ
+|GinフレームワークをLambdaで動作させるためのアダプタ。
+|引数 
+|api.ErrorResponses 
+|エラー応答情報
+|エラーレスポンスのインターフェイス。APIのエラーレスポンス定義。
+|戻値 
+|APITriggeredLambdaHandlerFunc 
+|APIトリガ用Lambdaハンドラ関数
+|APIトリガのLambdaハンドラ関数。APIGatewayProxyRequestを受けてAPIGatewayProxyResponseを返すLambdaハンドラ関数。
+
+.2+|3
+.2+|Handle  +
+（インタセプタ用関数）
+.2+|ControllerFuncの前後でインタセプタ処理（ログ・設定リロード・エラーハンドリング）を実行し、gin.HandlerFuncを返す。 
+|引数 
+|ControllerFunc 
+|コントローラ関数
+|コントローラ本体の関数。
+|戻値 
+|gin.HandlerFunc 
+|Ginフレームワークハンドラ関数
+|Ginフレームワーク用のハンドラ関数。
+
+|===
+
+=== プロパティ
+本機能で使用するプロパティを以下に示す。
+
+|===
+
+^|No ^|キー（論理名） ^|キー（物理名） ^|概要 ^|デフォルト値 
+|1
+|GINデバッグモード設定フラグ
+|Y00_GIN_DEBUG_MODE
+|デバッグモードの設定フラグ。trueの場合はデバッグモード、falseの場合はリリースモードになる。
+|設定なし（false）
+|===
+
+
+=== インタセプタについて
+
+コントローラ関数（APIの本体処理）の前後で共通処理を挟み、コードの重複を防ぎ、保守性・可読性を高めることを目的としてインタセプタを提供する。
+
+- 主な処理内容  
+  1. 実行関数名・開始時刻のログ出力  
+  2. 設定情報（Config）の最新リロード  
+  3. コントローラ本体の実行  
+  4. エラー発生時の集約的なログ出力・エラーハンドリング  
+  5. 実行終了時刻のログ出力  
+  6. 処理結果の格納（同期APIの場合）
+
+== 使用例
+
+使用例を以下に示す。
+
+***
+初期化処理（メイン）
+****
+```golang
+package main
+
+import (
+
+	"gitlab.ere.cicd.local/architecture-team/appbase.git/pkg/component"
+	"gitlab.ere.cicd.local/architecture-team/appbase.git/pkg/handler" //（1）
+
+	"github.com/aws/aws-lambda-go/lambda"
+	ginadapter "github.com/awslabs/aws-lambda-go-api-proxy/gin"
+)
+
+var lambdaHandler handler.APITriggeredLambdaHandlerFunc
+
+// コールドスタート時の初期化処理
+func init() {
+	
+	ac := component.NewApplicationContext() //（2）
+	apiLambdaHandler := ac.GetAPILambdaHandler() //（3）
+	errorResponse := NewErrorResponsesImpl(ac.GetMessageSource())
+	r := apiLambdaHandler.GetDefaultGinEngine(errorResponse, nil) //（4）
+
+	// 業務の初期化処理実行
+	initBiz(ac, r)
+
+	// ハンドラ関数の作成
+	ginLambda := ginadapter.New(r)
+	lambdaHandler = apiLambdaHandler.Handle(ginLambda, errorResponse) //（5）
+}
+
+// Main関数
+func main() {
+	lambda.Start(lambdaHandler) //（6）
+}
+
+```
+****
+
+[options="header"]
+|===
+^|No ^|説明
+|（1） |APIハンドラ関連のパッケージをインポート。Lambda上でGinフレームワークを動作させるための機能を利用する。
+|（2） |アプリケーション全体の設定や依存関係を管理するApplicationContextを生成。
+|（3） |ApplicationContextからAPI Gateway/Lambda用のハンドラ管理オブジェクトを取得。
+|（4） |エラーレスポンス定義を渡して、Ginエンジン（HTTPルーティングの基盤）を生成。CORS設定は省略（nil）。
+|（5） |GinエンジンをLambdaで動作させるためのアダプタを作成し、APIハンドラのHandle関数でLambda用ハンドラ関数を生成。
+|（6） |Lambdaのエントリポイントとして、生成したハンドラ関数を登録。Lambda実行時にこの関数が呼ばれる。
+
+|===
+
+
+初期化処理（ビジネスロジック）
+****
+```golang
+package main
+
+import (
+	"github.com/gin-gonic/gin"
+	"gitlab.ere.cicd.local/architecture-team/apigw-lambda-template.git/internal/app/controller"
+	"gitlab.ere.cicd.local/architecture-team/apigw-lambda-template.git/internal/app/service"
+	"gitlab.ere.cicd.local/architecture-team/apigw-lambda-template.git/internal/pkg/message"
+	"gitlab.ere.cicd.local/architecture-team/apigw-lambda-template.git/internal/pkg/repository"
+	"gitlab.ere.cicd.local/architecture-team/appbase.git/pkg/component"  //（1）
+)
+
+// 業務の初期化処理
+func initBiz(ac component.ApplicationContext, r *gin.Engine) {
+	
+	err := ac.GetMessageSource().LoadMessage(message.Messages_yaml, message.MsgIdMappingBinary)
+	if err != nil {
+		panic(err)
+	}
+
+	ac.GetLogger().SetOutputRequestData(true)
+
+	sampleRepositoryDB := repository.NewSampleRepositoryForDynamoDB(ac.GetDynamoDBAccessor(), ac.GetDynamoDBTemplate(), ac.GetLogger(), ac.GetUuid())
+	sampleService := service.New(ac.GetLogger(), ac.GetApConfig(), sampleRepositoryDB, sampleRepositorySQS)
+	sampleController := controller.New(ac.GetLogger(), ac.GetTransactionManager(), sampleService)
+	interceptor := ac.GetInterceptor() //（2）
+
+	// GinによるURLマッピング
+	// ハンドラインタセプタ経由でコントローラの関数を呼び出し
+	v1 := r.Group("/sample-api/v1")
+	{
+		v1.GET("/sample/:sample_id", interceptor.Handle(sampleController.Find)) //（3）
+	}
+}
+
+```
+****
+[options="header"]
+|===
+^|No ^|説明
+|（1） |アプリケーションの共通コンポーネント（ログ、設定、DBアクセス等）を提供するパッケージをインポート。
+|（2） |インタセプタ（共通前後処理を行うミドルウェア）をApplicationContextから取得。
+|（3） |インタセプタを通してコントローラのFind関数を呼び出すよう、Ginフレームワークのルーティングを設定。
+
+|===
+
+== その他
+
+その他の本サービスに係る特記すべき事項を以下に示す。
+
+=== エラーレスポンスの設定
+
+業務の初期化処理時に生成されたエラーレスポンスをGetDefaultGinEngine関数およびHandle関数に渡すことで、APIのエラーレスポンス定義を設定できる。
+実際にエラーとなったときは渡されたエラーレスポンスが設定される。
+そのような仕組みとしているため、エラーレスポンスの設定は業務毎にカスタマイズが可能となる。
+
+=== CORSの設定
+
+業務の初期化処理時に生成されたCORS設定をGetDefaultGinEngine関数に渡すことで、CORSミドルウェアを設定できる。
+CORS設定が不要な場合はnilを渡すことでCORSミドルウェアの設定を省略できる。
+実際にCORSミドルウェアが設定されると、APIのレスポンスにCORSヘッダが付与される。
+そのような仕組みとしているため、CORS設定は業務毎にカスタマイズが可能となる。
+

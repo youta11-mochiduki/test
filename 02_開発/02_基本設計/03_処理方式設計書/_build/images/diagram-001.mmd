@@ -1,0 +1,40 @@
+sequenceDiagram
+
+    actor AppUser as アプリユーザ
+    participant App as けんぽアプリ
+    box けんぽアプリクラウド基盤
+        participant Entry as API受付（API Gateway）
+        participant API as APIサーバ（Lambda）
+        participant DB as データストア
+    end
+
+    AppUser->>App: 画面操作
+    activate App
+
+    App->>Entry: 業務API要求
+    activate Entry
+
+    Note over Entry,API: 4.6 認証・認可を参照
+
+    Entry->>API: 業務処理要求
+    activate API
+
+    API->>API: 入力チェック
+    API->>API: 業務処理を実行
+    activate API
+    opt データアクセスを伴う場合
+        API->>DB: 業務データを参照・更新
+        activate DB
+        DB-->>API: 参照・更新結果
+        deactivate DB
+    end
+    deactivate API
+
+    API-->>Entry: 業務処理結果
+    deactivate API
+
+    Entry-->>App: 業務処理結果
+    deactivate Entry
+
+    App-->>AppUser: 処理結果表示
+    deactivate App

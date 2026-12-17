@@ -1,0 +1,34 @@
+sequenceDiagram
+    box モバイル端末
+        participant InAppWeb as Webブラウザ（アプリ内）
+    end
+    box けんぽアプリクラウド基盤
+        participant Entry as API受付（API Gateway）
+        participant API as APIサーバ（Lambda）
+        participant DB as データストア
+    end
+    participant MynaBridge as マイナポータル連携基盤
+
+    Note over InAppWeb: けんぽアプリから連携画面を起動済み
+    activate InAppWeb
+    InAppWeb->>Entry: 連携開始要求
+    activate Entry
+    Entry->>API: 要求転送
+    activate API
+    API->>MynaBridge: 事業者認証（アクセストークン取得）
+    activate MynaBridge
+    MynaBridge-->>API: アクセストークン
+    deactivate MynaBridge
+    API->>MynaBridge: 自己情報取得の受付要求
+    activate MynaBridge
+    MynaBridge-->>API: 受付識別子
+    deactivate MynaBridge
+    API->>DB: 受付識別子と照合用パラメータを保存
+    activate DB
+    DB-->>API: 保存結果
+    deactivate DB
+    API-->>Entry: 連携開始に必要な情報を返却
+    deactivate API
+    Entry-->>InAppWeb: 連携開始に必要な情報を返却
+    deactivate Entry
+    deactivate InAppWeb

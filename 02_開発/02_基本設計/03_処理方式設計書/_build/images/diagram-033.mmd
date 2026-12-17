@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor Staff as 協会職員
+    participant Web as Webブラウザ
+    participant Entry as API受付（ALB）
+    participant API as APIサーバ（ECS）
+    participant DB as データストア
+
+    Note over Staff,Web: 管理者Webアプリを表示済み（初期表示は3.3を参照）
+    Staff->>Web: 業務操作
+    activate Web
+    Web->>Entry: 業務処理要求
+    activate Entry
+    Entry->>API: 業務処理要求
+    activate API
+    API->>DB: 認証状態を取得
+    activate DB
+    DB-->>API: 認証状態
+    deactivate DB
+    API->>API: 認証状態の有効性確認・利用者を特定
+    API->>DB: 認可に必要な情報を取得
+    activate DB
+    DB-->>API: 権限・対象データの属性
+    deactivate DB
+    API->>API: 利用者・対象データに応じた権限確認
+
+    alt 権限あり
+        API->>API: 業務処理
+        API-->>Entry: 処理結果
+    else 権限不足
+        API-->>Entry: 認可エラー
+    end
+    deactivate API
+    Entry-->>Web: 処理結果または認可エラー
+    deactivate Entry
+    Web-->>Staff: 結果を表示
+    deactivate Web

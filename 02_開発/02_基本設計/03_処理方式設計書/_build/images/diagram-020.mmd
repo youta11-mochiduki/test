@@ -1,0 +1,29 @@
+sequenceDiagram
+    box モバイル端末
+        participant InAppWeb as Webブラウザ（アプリ内）
+    end
+    box けんぽアプリクラウド基盤
+        participant Entry as API受付（API Gateway）
+        participant API as APIサーバ（Lambda）
+        participant DB as データストア
+    end
+
+    activate InAppWeb
+    InAppWeb->>Entry: 同意完了後の復帰通知（受付識別子・照合用パラメータ）
+    activate Entry
+    Entry->>API: 要求転送
+    activate API
+    API->>DB: 受付情報を取得
+    activate DB
+    DB-->>API: 受付情報
+    deactivate DB
+    API->>API: 受付情報の照合・同意完了の確認
+    API->>DB: 連携識別子・連携状態を保存
+    activate DB
+    DB-->>API: 保存結果
+    deactivate DB
+    API-->>Entry: 連携識別子
+    deactivate API
+    Entry-->>InAppWeb: 連携識別子
+    deactivate Entry
+    deactivate InAppWeb

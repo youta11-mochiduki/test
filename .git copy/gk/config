@@ -1,0 +1,16 @@
+[branch "main"]
+	gk-last-accessed = 2026-12-09T04:35:05.510Z
+	gk-last-modified = 2026-12-09T04:35:05.510Z
+[branch "feature/appp-prepare-framework-feature-design"]
+	gk-last-accessed = 2026-11-25T08:11:35.627Z
+	gk-last-modified = 2026-11-25T08:11:35.627Z
+[branch "feature/apinfra/architecture-design-doc-v0"]
+	gk-last-accessed = 2026-12-09T06:36:55.792Z
+	gk-last-modified = 2026-12-09T06:36:55.792Z
+[branch "feature/apinfra-"]
+	gk-last-accessed = 2026-12-09T06:20:44.448Z
+	gk-last-modified = 2026-12-09T06:20:44.448Z
+[branch "feature/apinfra/update-architecture-design-doc"]
+	gk-last-accessed = 2026-12-17T17:37:45.862Z
+	gk-last-modified = 2026-12-17T17:38:06.558Z
+	gk-merge-base = origin/main

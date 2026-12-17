@@ -1,0 +1,41 @@
+sequenceDiagram
+    box モバイル端末
+        participant App as けんぽアプリ
+        participant Location as OS位置情報サービス
+    end
+    participant Entry as API受付（API Gateway）
+    participant API as APIサーバ（Lambda）
+    participant DB as データストア（Aurora PostgreSQL）
+
+    Note over App: アプリユーザが地図画面を表示
+    activate App
+    App ->> App: 位置情報権限の状態を確認
+    alt 権限が未決定
+        App ->> Location: 位置情報権限を要求
+        activate Location
+        Note over Location: アプリユーザへ位置情報の利用可否を確認
+        Note over Location: アプリユーザが許可または拒否を選択
+        Location -->> App: 権限の状態
+        deactivate Location
+    end
+
+    opt 位置情報の利用が許可されている
+        App ->> Location: 現在地を取得
+        activate Location
+        Location -->> App: 緯度、経度、精度、取得時刻
+        deactivate Location
+        App ->> Entry: 位置情報を利用する検索・照会（緯度、経度）
+        activate Entry
+        Entry ->> API: 検索・照会要求
+        activate API
+        API ->> DB: 検索条件に基づく業務データの検索・照会
+        activate DB
+        DB -->> API: 業務データ
+        deactivate DB
+        API ->> API: 検索・照会結果の組立
+        API -->> Entry: 検索・照会結果
+        deactivate API
+        Entry -->> App: 検索・照会結果
+        deactivate Entry
+    end
+    deactivate App

@@ -1,0 +1,36 @@
+sequenceDiagram
+
+    box けんぽアプリクラウド基盤
+        participant Scheduler as スケジューラ
+        participant Batch as バッチサーバ
+        participant DB as データストア
+        participant Storage as 共有ストレージ
+    end
+    participant InternetSystem as インターネット用システム基盤
+
+    Scheduler-)Batch: 所定のスケジュールで起動
+    activate Batch
+    Batch->>DB: 連携対象データを取得
+    activate DB
+    DB-->>Batch: 取得結果（連携対象データ）
+    deactivate DB
+
+    opt 連携対象あり
+        Batch->>Batch: 依頼ファイルを生成
+        Batch->>Storage: 依頼ファイルを配置
+        activate Storage
+        Storage-->>Batch: 配置結果
+        deactivate Storage
+        Batch->>DB: 依頼ファイルの連携情報を保存
+        activate DB
+        DB-->>Batch: 保存結果
+        deactivate DB
+    end
+    deactivate Batch
+
+    activate InternetSystem
+    InternetSystem->>Storage: 依頼ファイル取得要求
+    activate Storage
+    Storage-->>InternetSystem: 依頼ファイル
+    deactivate Storage
+    deactivate InternetSystem

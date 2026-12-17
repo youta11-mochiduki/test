@@ -1,0 +1,21 @@
+sequenceDiagram
+
+    box けんぽアプリクラウド基盤
+        participant Queue as SQS
+        participant Worker as ディレード実行部品（ECS）
+    end
+
+    Note over Worker: Javaの常駐ワーカーとして稼働
+    loop ワーカー稼働中
+        Worker->>Queue: 実行依頼を取得（ロングポーリング）
+        activate Queue
+        Queue-->>Worker: 実行依頼（1件または複数件）
+        deactivate Queue
+        activate Worker
+        Worker->>Worker: 処理種別に応じた業務処理・結果保存
+        Worker->>Queue: 処理済みメッセージを削除
+        activate Queue
+        Queue-->>Worker: 削除結果
+        deactivate Queue
+        deactivate Worker
+    end

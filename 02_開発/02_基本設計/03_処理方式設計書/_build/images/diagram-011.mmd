@@ -1,0 +1,26 @@
+sequenceDiagram
+
+    participant LogSource as AP・AWSサービス
+    participant Logs as CloudWatch Logs
+    participant Stream as Data Firehose
+    participant LogStore as S3
+
+    Note over LogSource: 運用ログ出力対象のイベント発生時
+    activate LogSource
+    LogSource->>Logs: 運用ログ出力
+    activate Logs
+    deactivate LogSource
+    Logs->>Logs: 運用ログの記録
+    Logs-)Stream: 運用ログ転送
+    deactivate Logs
+    activate Stream
+    Stream->>Stream: 受信ログの蓄積
+    deactivate Stream
+
+    Note over Stream,LogStore: 一定時間または一定容量ごとに配信
+    activate Stream
+    Stream->>LogStore: 運用ログ保存要求
+    activate LogStore
+    LogStore-->>Stream: 保存結果
+    deactivate LogStore
+    deactivate Stream

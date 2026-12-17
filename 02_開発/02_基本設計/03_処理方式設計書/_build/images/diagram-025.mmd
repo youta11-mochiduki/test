@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant Scheduler as スケジューラ（EventBridge Scheduler）
+    participant Publish as お知らせ公開処理（Go/Lambda）
+    participant DB as データストア
+    participant Queue as Push通知用SQSキュー
+
+    Scheduler-)Publish: 1分間隔で実行
+    activate Publish
+    Publish->>DB: 配信予定日時に達した承認済のお知らせを取得
+    activate DB
+    DB-->>Publish: 対象のお知らせ一覧
+    deactivate DB
+    Publish->>DB: 対象のお知らせを配信済に更新
+    activate DB
+    DB-->>Publish: 更新結果
+    deactivate DB
+
+    loop 公開したお知らせごと
+        opt Push通知対象
+            Publish->>Queue: メッセージを登録（お知らせID）
+            activate Queue
+            Queue-->>Publish: 登録結果
+            deactivate Queue
+        end
+    end
+    deactivate Publish

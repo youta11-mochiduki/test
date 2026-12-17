@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant AP as APIサーバ/バッチサーバ
+    participant OUT as 標準出力
+
+    activate AP
+    AP->>AP: ログ出力の契機が発生
+    AP->>AP: ログ種別・出力条件を判定
+
+    alt 出力対象
+        AP->>AP: ログ項目の設定・機微情報の除外
+        AP->>OUT: JSON形式でログを出力
+    else 出力対象外
+        AP->>AP: ログ出力を省略
+    end
+    deactivate AP

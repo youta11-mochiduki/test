@@ -1,0 +1,18 @@
+{
+    "procurementTitle": "けんぽアプリのアプリケーション開発\n及び基盤構築並びに保守業務一式",
+    "documentType": "基本設計書",
+    "documentTitle": "画面設計書",
+    "documentSubTitle": "（画面ID 画面名）",
+    "date": "2026/08/06",
+    "organization": "全国健康保険協会",
+    "revisionHistory": [
+        {
+            "version": "1.0",
+            "date": "2026/08/06",
+            "location": "-",
+            "reason": "初版発行",
+            "author": "NTTD 八木",
+            "approver": "NTTD 山浦"
+        }
+    ]
+}

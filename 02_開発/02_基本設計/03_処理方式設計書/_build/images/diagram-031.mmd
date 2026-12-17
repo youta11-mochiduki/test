@@ -1,0 +1,63 @@
+sequenceDiagram
+    participant Web as Webブラウザ
+    participant Entry as API受付（ALB）
+    participant API as APIサーバ（ECS）
+    participant Auth as 認証サービス（Cognito）
+    participant DB as データストア
+
+    Note over Web: 協会職員がログイン操作
+    activate Web
+    Web->>Entry: ログイン開始
+    activate Entry
+    Entry->>API: ログイン開始
+    activate API
+    API-->>Entry: 認証画面へ誘導
+    deactivate API
+    Entry-->>Web: 認証画面へ誘導
+    deactivate Entry
+    Web->>Auth: 利用者認証
+    activate Auth
+    Auth-->>Web: 認証結果
+    deactivate Auth
+    Web->>Entry: 認証結果を連携
+    activate Entry
+    Entry->>API: 認証結果を連携
+    activate API
+    API->>Auth: トークン取得
+    activate Auth
+    Auth-->>API: トークン
+    deactivate Auth
+    API->>API: 認証結果検証・セッション確立
+    API->>DB: セッションを保存
+    activate DB
+    DB-->>API: 保存完了
+    deactivate DB
+    API-->>Entry: ログイン完了
+    deactivate API
+    Entry-->>Web: ログイン完了
+    deactivate Entry
+    deactivate Web
+
+    Note over Web: 協会職員が業務操作
+    activate Web
+    Web->>Entry: 業務処理要求
+    activate Entry
+    Entry->>API: 業務処理要求
+    activate API
+    API->>DB: 認証状態を取得
+    activate DB
+    DB-->>API: 認証状態
+    deactivate DB
+    API->>API: 認証状態の有効性確認・利用者を特定
+    API->>DB: 認可に必要な情報を取得
+    activate DB
+    DB-->>API: 権限・対象データの属性
+    deactivate DB
+    API->>API: 利用者・対象データに応じた権限確認
+    API->>API: 業務処理
+    API-->>Entry: 処理結果
+    deactivate API
+    Entry-->>Web: 処理結果
+    deactivate Entry
+    Note over Web: 協会職員へ結果を表示
+    deactivate Web

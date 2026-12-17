@@ -1,0 +1,17 @@
+0000000000000000000000000000000000000000 9f3609678f182df00f5072a58d1f763fc61a1d72 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1793082722 +0900	branch: Created from origin/feature/appp-prepare-framework-feature-design
+9f3609678f182df00f5072a58d1f763fc61a1d72 03c09db316f711610b1bf2afbc62a5956fa5af43 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1793657586 +0900	commit: ソフトウェアフレームワーク機能一覧.xlsxをmd化したものをコミット。
+03c09db316f711610b1bf2afbc62a5956fa5af43 a3c51f3bb3de81a20d46cfa5e97dae296117488f Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1793658448 +0900	commit: SWFW機能の実現方式及び備考を加筆・修正。その機能に関係すると思われるTDB事項を備考に記載。今回のシステムにそぐわないと思われる概要を修正。フレームワーク（モバイルアプリ）に関しては加筆修正等は未実施。TODO追記
+a3c51f3bb3de81a20d46cfa5e97dae296117488f fd3b6f34df9f1a16dc8b7603fe36669ac54033cf Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1794638465 +0900	commit: レビュー反映
+fd3b6f34df9f1a16dc8b7603fe36669ac54033cf a14d30af1c245297724e7dacb89955842df6b8b4 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1794642864 +0900	commit: 蛇足となっている文言を削除
+a14d30af1c245297724e7dacb89955842df6b8b4 5a79535ab5bfe8f4b38ad9dcfed7e45f06bcf3af Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795409069 +0900	commit: レビュー内容反映
+5a79535ab5bfe8f4b38ad9dcfed7e45f06bcf3af 730f87e03d1b528fb4cf9006fd1fe838e7b0fd10 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795411162 +0900	commit: 通し番号 No. を修正
+730f87e03d1b528fb4cf9006fd1fe838e7b0fd10 ad21b9d8c72e52800cf2163c8b8f69952e744a3f Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795454045 +0900	commit: 分散トレーシングのライブラリ等を明記
+ad21b9d8c72e52800cf2163c8b8f69952e744a3f 0d962f85e41bbc7ec9bb2af521ee90dffe39e46f Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795457078 +0900	commit: コンポーネント内の一時的な UI 状態は React の state で管理し、子孫コンポーネントへの共有には Context / Provider を利用すると明記
+0d962f85e41bbc7ec9bb2af521ee90dffe39e46f 340752f239f918f0930e7eb12ecd3700a49f5ddb Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795458138 +0900	commit: モバイルアプリのSWFWにAIが加えた修正を打消し。
+340752f239f918f0930e7eb12ecd3700a49f5ddb 4ff5b308ce179f7a7751ff5fff8c833395b8615d Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795461805 +0900	commit: 分散トレーシング（Java）の実現方式を修正。
+4ff5b308ce179f7a7751ff5fff8c833395b8615d 3d2fece7362b0a571bc278cb75501179c0694b71 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795462632 +0900	merge main: Merge made by the 'ort' strategy.
+3d2fece7362b0a571bc278cb75501179c0694b71 6c8c567f6f37adbefd55f204206d4ee7bb3300a1 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795463532 +0900	commit: レビュー指摘反映。
+6c8c567f6f37adbefd55f204206d4ee7bb3300a1 3cf205aaf31fd4f2e02c7568d55f9fb81a45a421 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795487072 +0900	commit: Javaのフロー処理AP実行制御（AWS Step Functions）の実現方式をLambdaからECSへ修正。
+3cf205aaf31fd4f2e02c7568d55f9fb81a45a421 760646db5a06f76ddd99543a74100200ca2c1ae3 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795507240 +0900	commit: オブジェクトストレージと、コンテナ上のファイルシステムのファイルのアクセス機能を分離
+760646db5a06f76ddd99543a74100200ca2c1ae3 46c6c768c442078714bb12de920e5ca8b1f84ae3 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795508300 +0900	commit: 連番を修正
+46c6c768c442078714bb12de920e5ca8b1f84ae3 f92ad4ecca669d08bbec0823fbf0d7c77cd4a103 Yota Mochizuki <youta11.mochiduki.bp@jp.nttdata.com> 1795594145 +0900	commit: レビュー指摘反映

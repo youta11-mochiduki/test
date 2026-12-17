@@ -1,0 +1,3515 @@
+Project kenpoapp {
+  database_type: 'PostgreSQL'
+}
+
+// 加入者認証情報
+Table t_subscriber_authentication [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_001',
+  logical_name: '加入者認証情報',
+  description: '加入者認証に用いる加入者番号等の資格情報と認証判定情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  app_device_unique_id varchar(128) [
+    logical_name: 'アプリ端末固有ID',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  app_core_integration_id_encrypted_subscriber_number_key varchar(512) [
+    logical_name: 'アプリ基幹連携ID（暗号化加入者管理番号集約キー）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  subscriber_number_key varchar(128) [
+    logical_name: '加入者管理番号集約キー',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  insurer_number varchar(8) [
+    logical_name: '保険者番号',
+    logical_type: '文字列',
+    length: 8
+  ]
+
+  symbol varchar(32) [
+    logical_name: '記号',
+    logical_type: '文字列',
+    length: 32
+  ]
+
+  number varchar(32) [
+    logical_name: '番号',
+    logical_type: '文字列',
+    length: 32
+  ]
+
+  branch_number varchar(2) [
+    logical_name: '枝番',
+    logical_type: '文字列',
+    length: 2
+  ]
+
+  subscriber_auth_assessment_flag varchar(1) [
+    logical_name: '加入者認証判定Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+  subscriber_auth_classification_flag varchar(1) [
+    logical_name: '加入者認証分類Fllag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// 加入者認証登録可能性通知情報
+Table t_subscriber_auth_registration_availability_notice [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_002',
+  logical_name: '加入者認証登録可能性通知情報',
+  description: '加入者認証登録の可否判定に必要な申込・加入者情報と通知結果を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  subscriber_auth_registration_availability_request varchar(100) [
+    logical_name: '加入者認証登録可能性通知申込情報',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  date_of_birth varchar(10) [
+    logical_name: '生年月日',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  employment_date_eligibility_registration_date varchar(10) [
+    logical_name: '入社日（資格登録年月日）',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  insurer_number varchar(8) [
+    logical_name: '保険者番号',
+    logical_type: '文字列',
+    length: 8
+  ]
+
+  symbol varchar(32) [
+    logical_name: '記号',
+    logical_type: '文字列',
+    length: 32
+  ]
+
+  subscriber_auth_registration_availability_status varchar(64) [
+    logical_name: '加入者認証登録可能性通知処理ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者認証情報
+Table t_app_user_authentication [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_003',
+  logical_name: 'アプリ利用者認証情報',
+  description: 'アプリ利用者の認証に必要な識別情報と認証関連情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    ref: > t_app_user.app_user_id,
+    operation: 'ON DELETE RESTRICT',
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  email_address varchar(254) [
+    unique,
+    alternateKey: true,
+    not null,
+    operation: 'CHECK (char_length(btrim(email_address)) > 0)',
+    logical_name: 'メールアドレス',
+    logical_type: '文字列',
+    length: 254
+  ]
+
+  password varchar(255) [
+    logical_name: 'パスワード',
+    logical_type: '文字列',
+    length: 255
+  ]
+
+  phone_number varchar(32) [
+    logical_name: '電話番号',
+    logical_type: '文字列',
+    length: 32
+  ]
+
+}
+
+// アプリ利用者セッション情報
+Table t_app_user_session [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_004',
+  logical_name: 'アプリ利用者セッション情報',
+  description: 'アプリ利用者のセッション識別子と有効性に関する情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    not null,
+    ref: > t_app_user.app_user_id,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  session_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'セッションID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  session_status varchar(64) [
+    logical_name: 'セッションステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  login_time varchar(26) [
+    logical_name: 'ログイン時刻',
+    logical_type: '文字列',
+    length: 26
+  ]
+
+}
+
+// アプリ利用者アカウントステータス情報
+Table t_app_user_account_status [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_005',
+  logical_name: 'アプリ利用者アカウントステータス情報',
+  description: 'アプリ利用者のアカウント状態と状態変更に関する情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    ref: > t_app_user.app_user_id,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  account_status varchar(64) [
+    logical_name: 'アカウントステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  login_cumulative_attempt_count varchar(20) [
+    logical_name: 'ログイン試行累積回数',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+}
+
+// アプリ利用者情報
+Table t_app_user [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_006',
+  logical_name: 'アプリ利用者情報',
+  description: 'アプリ利用者の基本情報と利用者属性を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  username varchar(128) [
+    not null,
+    logical_name: 'ユーザーネーム',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  gender varchar(16) [
+    logical_name: '性別',
+    logical_type: '文字列',
+    length: 16
+  ]
+
+  age_group_in_five_years varchar(100) [
+    logical_name: '5年別の年代',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  residence varchar(128) [
+    logical_name: '居住地',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  selected_character_id varchar(64) [
+    logical_name: '設定キャラクターID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者パスキー設定情報
+Table t_app_user_passkey_settings [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_007',
+  logical_name: 'アプリ利用者パスキー設定情報',
+  description: 'アプリ利用者ごとのパスキー認証設定を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  passkey_settings_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'パスキー設定ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  passkey_settings_status varchar(64) [
+    logical_name: 'パスキー設定ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  passkey_identifier_flag varchar(1) [
+    logical_name: 'パスキー識別Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者通知設定情報
+Table t_app_user_notification_settings [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_008',
+  logical_name: 'アプリ利用者通知設定情報',
+  description: 'アプリ利用者ごとの通知受信に関する設定を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  notification_category_id varchar(64) [
+    logical_name: '通知カテゴリID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  notification_type_id varchar(64) [
+    logical_name: '通知種別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  notification_settings_flag varchar(1) [
+    logical_name: '通知設定Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者音声読み上げ設定情報
+Table t_app_user_text_to_speech_settings [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_009',
+  logical_name: 'アプリ利用者音声読み上げ設定情報',
+  description: 'アプリ利用者ごとの音声読み上げ機能の設定を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  text_to_speech_flag varchar(1) [
+    logical_name: '音声読み上げ設定Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者音声アプリ連携設定情報
+Table t_app_user_audio_app_integration_settings [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_010',
+  logical_name: 'アプリ利用者音声アプリ連携設定情報',
+  description: 'アプリ利用者ごとの外部音声アプリ連携設定を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  flag varchar(1) [
+    logical_name: 'アプリ連携設定Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者通知・お知らせ情報
+Table m_app_user_notice [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_001',
+  logical_name: 'アプリ利用者通知・お知らせ情報',
+  description: 'アプリ利用者に表示する通知・お知らせと、その利用者別の状態を管理する。',
+  table_type: 'リソース系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  notice_id varchar(64) [
+    logical_name: '通知・お知らせID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  notice_status varchar(64) [
+    logical_name: '通知・お知らせ閲覧ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  notice_delivery_method_flag varchar(1) [
+    logical_name: '通知・お知らせ受信方式Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+  notice_favorite_status varchar(64) [
+    logical_name: '通知お気に入りステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者記事情報
+Table m_app_user_article [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_002',
+  logical_name: 'アプリ利用者記事情報',
+  description: 'アプリ利用者向けの記事・コンテンツと、その利用者別の状態を管理する。',
+  table_type: 'リソース系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  article_id varchar(64) [
+    logical_name: '記事ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  article_view_status varchar(64) [
+    logical_name: '記事閲覧ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  article_favorite_status varchar(64) [
+    logical_name: '記事お気に入りステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者利用規約同意情報
+Table t_app_user_terms_of_service_consent [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_003',
+  logical_name: 'アプリ利用者利用規約同意情報',
+  description: 'アプリ利用者の利用規約への同意状況と同意に関する情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  consent_status varchar(64) [
+    logical_name: '同意ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者利用プライバリーポリ同意情報
+Table t_app_user_privacy_policy_consent [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_004',
+  logical_name: 'アプリ利用者利用プライバリーポリ同意情報',
+  description: 'アプリ利用者のプライバシーポリシーへの同意状況と同意に関する情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  consent_status varchar(64) [
+    logical_name: '同意ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者インサイト回答履歴
+Table t_app_user_insight_response_history [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_005',
+  logical_name: 'アプリ利用者インサイト回答履歴',
+  description: 'アプリ利用者が回答したインサイト設問と回答履歴を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  insight_execution_id varchar(64) [
+    logical_name: 'インサイト実施ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  insight_question_number varchar(64) [
+    logical_name: 'インサイト質問番号',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  insight_answer_flag varchar(1) [
+    logical_name: 'インサイト回答Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者健康保険資格情報
+Table t_app_user_health_insurance_eligibility [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_011',
+  logical_name: 'アプリ利用者健康保険資格情報',
+  description: 'アプリ利用者の健康保険資格、加入状況および資格確認に必要な情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  retrieved_at varchar(26) [
+    logical_name: '取得日時',
+    logical_type: '文字列',
+    length: 26
+  ]
+
+  insurer_number varchar(8) [
+    logical_name: '保険者番号',
+    logical_type: '文字列',
+    length: 8
+  ]
+
+  symbol varchar(32) [
+    logical_name: '記号',
+    logical_type: '文字列',
+    length: 32
+  ]
+
+  number varchar(32) [
+    logical_name: '番号',
+    logical_type: '文字列',
+    length: 32
+  ]
+
+  branch_number varchar(2) [
+    logical_name: '枝番',
+    logical_type: '文字列',
+    length: 2
+  ]
+
+  insured_person_dependent varchar(100) [
+    logical_name: '被保険者／被扶養者の区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  name varchar(128) [
+    logical_name: '氏名',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  name_phonetic varchar(128) [
+    logical_name: 'フリガナ',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  date_of_birth varchar(10) [
+    logical_name: '生年月日',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  gender varchar(16) [
+    logical_name: '性別',
+    logical_type: '文字列',
+    length: 16
+  ]
+
+  eligibility_acquisition varchar(10) [
+    logical_name: '資格取得年月日',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  issue_date varchar(10) [
+    logical_name: '交付年月日',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  expiration_date varchar(10) [
+    logical_name: '有効期限',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  insured_person_name_dependent varchar(100) [
+    logical_name: '被保険者氏名（被扶養者の場合のみ）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  address varchar(256) [
+    logical_name: '住所（手入力）',
+    logical_type: '文字列',
+    length: 256
+  ]
+
+  insurer_name varchar(128) [
+    logical_name: '保険者名称（加入支部含む）',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  insurer_address varchar(256) [
+    logical_name: '保険者所在地',
+    logical_type: '文字列',
+    length: 256
+  ]
+
+}
+
+// アプリ利用者資格確認書取り扱い情報
+Table t_app_user_eligibility_certificate_handling [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_012',
+  logical_name: 'アプリ利用者資格確認書取り扱い情報',
+  description: 'アプリ利用者の資格確認書の表示・取り扱いに関する情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  eligibility_certificate_status varchar(64) [
+    logical_name: '資格確認書表示ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者シミュレーションパラメーター情報
+Table t_app_user_simulation_parameters [
+  subject_area_id: 'SA_02',
+  table_id: 'ENT_02_013',
+  logical_name: 'アプリ利用者シミュレーションパラメーター情報',
+  description: 'アプリ利用者が利用するシミュレーションの入力パラメーターを保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  standard_monthly_remuneration_at_acquisition_latest_information varchar(100) [
+    logical_name: '標準報酬月額（取得時点の最新情報）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  income_category_at_acquisition_latest_information varchar(100) [
+    logical_name: '所得区分（取得時点の最新情報）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  sickness_allowance_maternity_allowance_calculation_time_allowance_eligible_daily_amount varchar(20) [
+    logical_name: '傷病手当金・出産手当金（計算時点で手当対象となった場合の日額）',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+}
+
+// アプリ利用者申請状況情報
+Table t_app_user_application_status [
+  subject_area_id: 'SA_03',
+  table_id: 'ENT_03_001',
+  logical_name: 'アプリ利用者申請状況情報',
+  description: 'アプリ利用者の届出・申請に関する申請状況と進捗情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  application_number varchar(64) [
+    pk,
+    not null,
+    logical_name: '申請番号',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  application_type_flag varchar(1) [
+    logical_name: '申請種別Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+  application_status_flag varchar(1) [
+    logical_name: '申請ステータスFlag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者健診予定情報
+Table t_app_user_health_checkup_schedule [
+  subject_area_id: 'SA_04',
+  table_id: 'ENT_04_001',
+  logical_name: 'アプリ利用者健診予定情報',
+  description: 'アプリ利用者の健診予定と予約・実施予定日に関する情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  health_checkup_schedule_id varchar(64) [
+    pk,
+    not null,
+    logical_name: '健診予定ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  health_checkup_schedule varchar(26) [
+    logical_name: '健診予定日時',
+    logical_type: '文字列',
+    length: 26
+  ]
+
+  health_checkup_provider varchar(128) [
+    logical_name: '健診機関',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  health_checkup_schedule_reminder_application_flag varchar(1) [
+    logical_name: '健診予定リマインド適用Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者健診結果情報
+Table t_app_user_health_checkup_result_entry [
+  subject_area_id: 'SA_04',
+  table_id: 'ENT_04_002',
+  logical_name: 'アプリ利用者健診結果情報',
+  description: 'アプリ利用者から取得または登録した健診結果の入力・取込情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  health_checkup_result_id varchar(64) [
+    pk,
+    not null,
+    logical_name: '健診結果ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  health_checkup_visit varchar(100) [
+    logical_name: '健診受診年月日',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  health_checkup_result_updated varchar(100) [
+    logical_name: '健診結果更新年月日',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  health_checkup_type_flag varchar(1) [
+    logical_name: '健診種別Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+  examination_height varchar(100) [
+    logical_name: '【診察等】身長',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_weight varchar(100) [
+    logical_name: '【診察等】体重',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_standard_body_weight varchar(100) [
+    logical_name: '【診察等】標準体重',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_bmi varchar(100) [
+    logical_name: '【診察等】BMI',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_1 varchar(100) [
+    logical_name: '【診察等】診察等区分１',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_waist_circumference_measured varchar(100) [
+    logical_name: '【診察等】胸囲（実測）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_waist_circumference_self_measured varchar(100) [
+    logical_name: '【診察等】胸囲（自己測定）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_waist_circumference_self_reported varchar(100) [
+    logical_name: '【診察等】胸囲（自己申告）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_waist_circumference_visceral_fat_area varchar(100) [
+    logical_name: '【診察等】胸囲（内臓脂肪面積）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_medical_history varchar(512) [
+    logical_name: '【診察等】既往歴',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  examination_blood_pressure_medication_status_medication_name varchar(128) [
+    logical_name: '【診察等】血圧の服薬有無（薬剤名）',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  examination_blood_pressure_medication_status_medication_reason varchar(100) [
+    logical_name: '【診察等】血圧の服薬有無（服薬理由）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_blood_glucose_medication_status_medication_name varchar(128) [
+    logical_name: '【診察等】血糖の服薬有無（薬剤名）',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  examination_blood_glucose_medication_status_medication_reason varchar(100) [
+    logical_name: '【診察等】血糖の服薬有無（服薬理由）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_lipid_medication_status_medication_name varchar(128) [
+    logical_name: '【診察等】脂質の服薬有無（薬剤名）',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  examination_lipid_medication_status_medication_reason varchar(100) [
+    logical_name: '【診察等】脂質の服薬有無（服薬理由）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_smoking varchar(100) [
+    logical_name: '【診察等】喫煙',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_subjective_symptoms varchar(512) [
+    logical_name: '【診察等】自覚症状',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  examination varchar(100) [
+    logical_name: '【診察等】他覚症状',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_chest_abdomen_findings varchar(512) [
+    logical_name: '【診察等】胸部・腹部（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  examination_visual_acuity_right_uncorrected_visual_acuity varchar(100) [
+    logical_name: '【診察等】視力（右の裸眼視力）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_visual_acuity_right_corrected_visual_acuity varchar(100) [
+    logical_name: '【診察等】視力（右の矯正視力）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_visual_acuity_left_uncorrected_visual_acuity varchar(100) [
+    logical_name: '【診察等】視力（左の裸眼視力）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_visual_acuity_left_corrected_visual_acuity varchar(100) [
+    logical_name: '【診察等】視力（左の矯正視力）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_hearing_right_finding_presence_first_reading varchar(100) [
+    logical_name: '【診察等】聴力（右の所見有無・1回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_hearing_right_finding_presence_second_reading varchar(100) [
+    logical_name: '【診察等】聴力（右の所見有無・2回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_hearing_left_finding_presence_first_reading varchar(100) [
+    logical_name: '【診察等】聴力（左の所見有無・1回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_hearing_left_finding_presence_second_reading varchar(100) [
+    logical_name: '【診察等】聴力（左の所見有無・2回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_heart_rate varchar(100) [
+    logical_name: '【診察等】心拍数',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_obesity_index varchar(100) [
+    logical_name: '【診察等】肥満度',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  examination_guidance_category_2 varchar(100) [
+    logical_name: '【診察等】診察等指導区分２',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_pressure_systolic_blood_pressure_first_reading varchar(100) [
+    logical_name: '【血圧】最高血圧・収縮期血圧（1回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_pressure_systolic_blood_pressure_second_reading varchar(100) [
+    logical_name: '【血圧】最高血圧・収縮期血圧（2回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_pressure_systolic_blood_pressure_other varchar(100) [
+    logical_name: '【血圧】最高血圧・収縮期血圧（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_pressure_diastolic_blood_pressure_first_reading varchar(100) [
+    logical_name: '【血圧】最低血圧・拡張期血圧（1回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_pressure_diastolic_blood_pressure_second_reading varchar(100) [
+    logical_name: '【血圧】最低血圧・拡張期血圧（2回目）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_pressure_diastolic_blood_pressure_other varchar(100) [
+    logical_name: '【血圧】最低血圧・拡張期血圧（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_pressure_guidance_category varchar(100) [
+    logical_name: '【血圧】血圧指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_draw_time_postprandial varchar(100) [
+    logical_name: '【採決時間】採決時間（食後）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_total_cholesterol varchar(100) [
+    logical_name: '【脂質】総コレステロール',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_fasting_triglycerides_visible_absorption_photometry varchar(100) [
+    logical_name: '【脂質】空腹時中性脂肪・トリグリセリド（可視吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_fasting_triglycerides_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【脂質】空腹時中性脂肪・トリグリセリド（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_fasting_triglycerides_other varchar(100) [
+    logical_name: '【脂質】空腹時中性脂肪・トリグリセリド（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_random_triglycerides_visible_absorption_photometry varchar(100) [
+    logical_name: '【脂質】随時中性脂肪・トリグリセリド（可視吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_random_triglycerides_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【脂質】随時中性脂肪・トリグリセリド（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_random_triglycerides_other varchar(100) [
+    logical_name: '【脂質】随時中性脂肪・トリグリセリド（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_hdl_cholesterol_visible_absorption_photometry varchar(100) [
+    logical_name: '【脂質】HDLコレステロール（可視吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_hdl_cholesterol_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【脂質】HDLコレステロール（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_hdl_cholesterol_other varchar(100) [
+    logical_name: '【脂質】HDLコレステロール（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_ldl_cholesterol_visible_absorption_photometry varchar(100) [
+    logical_name: '【脂質】LDLコレステロール（可視吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_ldl_cholesterol_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【脂質】LDLコレステロール（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_ldl_cholesterol_other varchar(100) [
+    logical_name: '【脂質】LDLコレステロール（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_ldl_cholesterol_calculation_method varchar(100) [
+    logical_name: '【脂質】LDLコレステロール（計算法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_non_hdl_cholesterol varchar(100) [
+    logical_name: '【脂質】Non-HDLコレステロール',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  lipid_guidance_category varchar(100) [
+    logical_name: '【脂質】脂質指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_ast_got_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【肝機能等】AST・GOT（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_ast_got_other varchar(100) [
+    logical_name: '【肝機能等】AST・GOT（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_alt_gpt_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【肝機能等】ALT・GPT（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_alt_gpt_other varchar(100) [
+    logical_name: '【肝機能等】ALT（GPT）（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_gamma_gt_gamma_gtp_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【肝機能等】γ-GT（γ-GTP）（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_gamma_gt_gamma_gtp_other varchar(100) [
+    logical_name: '【肝機能等】γ-GT（γ-GTP）（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_alp_visible_absorption_photometry varchar(100) [
+    logical_name: '【肝機能等】ALP（可視吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_alp_ifcc_method varchar(100) [
+    logical_name: '【肝機能等】ALP（IFCC対応法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_alp_other varchar(100) [
+    logical_name: '【肝機能等】ALP（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_total_protein varchar(100) [
+    logical_name: '【肝機能等】総蛋白',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_albumin varchar(100) [
+    logical_name: '【肝機能等】アルブミン',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_total_bilirubin varchar(100) [
+    logical_name: '【肝機能等】総ビリルビン',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_ldh_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【肝機能等】LDH（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_ldh_ifcc_method varchar(100) [
+    logical_name: '【肝機能等】LDH（IFCC対応法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_ldh_other varchar(100) [
+    logical_name: '【肝機能等】LDH（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_amylase_u_l varchar(100) [
+    logical_name: '【肝機能等】アミラーゼ（u/l）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_amylase_sou varchar(100) [
+    logical_name: '【肝機能等】アミラーゼ（SOU）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  liver_function_guidance_category varchar(100) [
+    logical_name: '【肝機能等】肝機能等指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_fasting_glucose varchar(100) [
+    logical_name: '【血糖】空腹時血糖（電位差法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_fasting_glucose_visible_absorption_photometry varchar(100) [
+    logical_name: '【血糖】空腹時血糖（可視吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_fasting_glucose_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【血糖】空腹時血糖（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_fasting_glucose_other varchar(100) [
+    logical_name: '【血糖】空腹時血糖（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_hemoglobin_a1c_ngsp_latex_agglutination_turbidimetry varchar(100) [
+    logical_name: '【血糖】ヘモグロビンA1c・NGSP値（ラテックス凝集比濁法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_hemoglobin_a1c_ngsp_hplc varchar(100) [
+    logical_name: '【血糖】ヘモグロビンA1c・NGSP値（HPLC）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_hemoglobin_a1c_ngsp_oxygen_method varchar(100) [
+    logical_name: '【血糖】ヘモグロビンA1c・NGSP値（酸素法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_hemoglobin_a1c_ngsp_other varchar(100) [
+    logical_name: '【血糖】ヘモグロビンA1c・NGSP値（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_random_glucose varchar(100) [
+    logical_name: '【血糖】随時血糖（電位差法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_random_glucose_visible_absorption_photometry varchar(100) [
+    logical_name: '【血糖】随時血糖（可視吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_random_glucose_ultraviolet_absorption_photometry varchar(100) [
+    logical_name: '【血糖】随時血糖（紫外吸光光度法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_random_glucose_other varchar(100) [
+    logical_name: '【血糖】随時血糖（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_urine_glucose_dipstick_method_automated_reading varchar(100) [
+    logical_name: '【血糖】尿糖（試験紙法・機会読み取り）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_urine_glucose_dipstick_method_visual_method varchar(100) [
+    logical_name: '【血糖】尿糖（試験紙法・目視法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  blood_glucose_guidance_category varchar(100) [
+    logical_name: '【血糖】血糖指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  uric_acid varchar(100) [
+    logical_name: '【尿酸】尿酸',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  uric_acid_guidance_category varchar(100) [
+    logical_name: '【尿酸】尿酸指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_hematocrit varchar(100) [
+    logical_name: '【血液一般】へマトクリット値',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_hemoglobin_hemoglobin varchar(100) [
+    logical_name: '【血液一般】血色素（ヘモグロビン）測定',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_red_blood_cell_count varchar(20) [
+    logical_name: '【血液一般】赤血球数',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+  complete_blood_count_white_blood_cell_count varchar(20) [
+    logical_name: '【血液一般】白血球数',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+  complete_blood_count_platelet_count varchar(20) [
+    logical_name: '【血液一般】血小板数',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+  complete_blood_count_peripheral_blood_differential_basophil varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Baso)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_peripheral_blood_differential_eosinophil varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Esino)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_peripheral_blood_differential_band_cell varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Stab)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_peripheral_blood_differential_segmented varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Seg)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_peripheral_blood_differential_neutrophil varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Neutro)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_peripheral_blood_differential_lymphocyte varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Lympho)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_peripheral_blood_differential_monocyte varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Mono)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_peripheral_blood_differential_other varchar(100) [
+    logical_name: '【血液一般】末梢血液像 (Other)',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_mcv varchar(100) [
+    logical_name: '【血液一般】MCV',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_mch varchar(100) [
+    logical_name: '【血液一般】MCH',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_mchc varchar(100) [
+    logical_name: '【血液一般】MCHC',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_crp_visible_absorption_photometry_latex_agglutination_turbidimetry varchar(100) [
+    logical_name: '【血液一般】CRP（可視吸光光度法・ラテックス凝集比濁法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_crp_visible_absorption_photometry varchar(100) [
+    logical_name: '【血液一般】CRP（可視吸光光度法・免疫比濁法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_crp_other varchar(100) [
+    logical_name: '【血液一般】CRP（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_abo_blood_type_tube_column_agglutination_method varchar(100) [
+    logical_name: '【血液一般】血液型ABO（試験管法 カラム凝集法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_abo_blood_type_other varchar(100) [
+    logical_name: '【血液一般】血液型ABO（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_rh_blood_type_tube_column_agglutination_method varchar(100) [
+    logical_name: '【血液一般】血液型Rh（試験管法 カラム凝集法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_rh_blood_type_other varchar(100) [
+    logical_name: '【血液一般】血液型Rh（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  complete_blood_count_guidance_category varchar(100) [
+    logical_name: '【血液一般】血液一般指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_protein_dipstick_method_automated_reading varchar(100) [
+    logical_name: '【尿一般・腎】尿蛋白（試験紙法・機会読み取り）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_protein_dipstick_method_visual_method varchar(100) [
+    logical_name: '【尿一般・腎】尿蛋白（試験紙法・目視法）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_occult_blood varchar(100) [
+    logical_name: '【尿一般・腎】尿潜血',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_sediment_red_blood_cells varchar(100) [
+    logical_name: '【尿一般・腎】尿沈査（赤血球）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_sediment_white_blood_cells varchar(100) [
+    logical_name: '【尿一般・腎】尿沈査（白血球）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_sediment_epithelial_cells varchar(100) [
+    logical_name: '【尿一般・腎】尿沈査（上皮細胞）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_sediment_casts varchar(100) [
+    logical_name: '【尿一般・腎】尿沈査（円柱）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urine_sediment_other varchar(100) [
+    logical_name: '【尿一般・腎】尿沈査（その他）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_serum_creatinine varchar(100) [
+    logical_name: '【尿一般・腎】血清クレアチニン',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_serum_creatinine_2 varchar(100) [
+    logical_name: '【尿一般・腎】血清クレアチニン',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_serum_creatinine_3 varchar(100) [
+    logical_name: '【尿一般・腎】血清クレアチニン',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_serum_creatinine_4 varchar(100) [
+    logical_name: '【尿一般・腎】血清クレアチニン',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_egfr varchar(100) [
+    logical_name: '【尿一般・腎】eGFR',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  urinalysis_kidney_urinalysis_renal_function_guidance_category varchar(100) [
+    logical_name: '【尿一般・腎】尿一般・腎機能指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  electrocardiogram_findings varchar(512) [
+    logical_name: '【心電図】心電図（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  electrocardiogram_subject varchar(100) [
+    logical_name: '【心電図】心電図（対象者）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  electrocardiogram_guidance_category varchar(100) [
+    logical_name: '【心電図】心電図指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  respiratory_function_forced_vital_capacity varchar(100) [
+    logical_name: '【呼吸機能】努力肺活量',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  respiratory_function_one_second_volume varchar(100) [
+    logical_name: '【呼吸機能】1秒量',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  respiratory_function_one_second_ratio varchar(20) [
+    logical_name: '【呼吸機能】1秒率',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+  respiratory_function_pulmonary_function_test_percent_vital_capacity varchar(100) [
+    logical_name: '【呼吸機能】肺機能検査・％VC',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  respiratory_function_guidance_category varchar(100) [
+    logical_name: '【呼吸機能】肺機能指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  electrocardiogram_findings_2 varchar(512) [
+    logical_name: '【心電図】心電図（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  electrocardiogram_subject_2 varchar(100) [
+    logical_name: '【心電図】心電図（対象者）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  electrocardiogram_guidance_category_2 varchar(100) [
+    logical_name: '【心電図】心電図指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  chest_x_ray_imaging_type varchar(64) [
+    logical_name: '【胸部】胸部X線（撮影区分）',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  chest_x_ray_findings varchar(512) [
+    logical_name: '【胸部】胸部X線（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  chest_x_ray_guidance_category varchar(100) [
+    logical_name: '【胸部】胸部X線指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  gastric_gastric_x_ray_exam_imaging_type varchar(64) [
+    logical_name: '【胃部】胃部X線検査（撮影区分）',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  gastric_gastric_x_ray_exam_findings varchar(512) [
+    logical_name: '【胃部】胃部X線検査（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  gastric_gastric_endoscopy_findings varchar(512) [
+    logical_name: '【胃部】胃部内視鏡（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  gastric_gastric_endoscopy_guidance_category varchar(100) [
+    logical_name: '【胃部】胃部内視鏡指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  gastric_gastric_x_ray_exam varchar(100) [
+    logical_name: '【胃部】胃部X線検査',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  colon_immunochemical_fecal_occult_blood_test_first_day varchar(10) [
+    logical_name: '【大腸】免疫便潜血反応検査（1日目）',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  colon_immunochemical_fecal_occult_blood_test_second_day varchar(10) [
+    logical_name: '【大腸】免疫便潜血反応検査（2日目）',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  colon_fecal_occult_blood_guidance_category varchar(100) [
+    logical_name: '【大腸】大腸免疫便潜血反応指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  colon_digital_rectal_exam_findings varchar(512) [
+    logical_name: '【大腸】直腸診（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  colon_colorectal_exam_guidance_category varchar(100) [
+    logical_name: '【大腸】大腸直腸診指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_kw varchar(100) [
+    logical_name: '【眼底】K.W.',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_schele_h varchar(100) [
+    logical_name: '【眼底】Schele（H）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_schele_s varchar(100) [
+    logical_name: '【眼底】Schele（S）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_scott varchar(100) [
+    logical_name: '【眼底】SCOTT',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_wong_mitchell varchar(100) [
+    logical_name: '【眼底】Wong-Mitchell',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_modified_davis varchar(100) [
+    logical_name: '【眼底】改変Davis',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_findings varchar(512) [
+    logical_name: '【眼底】所見',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  fundus_subject varchar(100) [
+    logical_name: '【眼底】対象者',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_exam_reason varchar(100) [
+    logical_name: '【眼底】実施理由',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  fundus_guidance_category varchar(100) [
+    logical_name: '【眼底】眼底指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  intraocular_pressure_right varchar(100) [
+    logical_name: '【眼圧】眼圧（右）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  intraocular_pressure_left varchar(100) [
+    logical_name: '【眼圧】眼圧（左）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  intraocular_pressure_guidance_category varchar(100) [
+    logical_name: '【眼圧】眼圧指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  abdominal_abdominal_ultrasound_findings varchar(512) [
+    logical_name: '【腹部】腹部超音波（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  abdominal_abdominal_ultrasound_guidance_category varchar(100) [
+    logical_name: '【腹部】腹部超音波指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  sputum_sputum_test_smear_microscopy_common_bacteria_findings varchar(512) [
+    logical_name: '【喀痰】喀痰検査（塗抹鏡検・一般細菌（所見））',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  sputum_sputum_test_smear_microscopy_acid_fast_bacilli varchar(100) [
+    logical_name: '【喀痰】喀痰検査（塗抹鏡検・抗酸菌）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  sputum_sputum_test_gaffky_score varchar(100) [
+    logical_name: '【喀痰】喀痰検査・ガフキー号',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  sputum_sputum_cytology_test varchar(100) [
+    logical_name: '【喀痰】喀痰細胞診検査',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  sputum_sputum_test_guidance_category varchar(100) [
+    logical_name: '【喀痰】喀痰検査指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  breast_findings varchar(512) [
+    logical_name: '【乳房】乳房触診等（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  breast_mammography_mediolateral_oblique_mediolateral_oblique_craniocaudal_findings varchar(512) [
+    logical_name: '【乳房】乳房X線（内外斜位・内外斜位及び頭尾（所見））',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  breast_guidance_category varchar(100) [
+    logical_name: '【乳房】乳房指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  breast_breast_palpation_findings varchar(512) [
+    logical_name: '【乳房】乳腺触診等（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  breast_breast_ultrasound_findings varchar(512) [
+    logical_name: '【乳房】乳腺超音波（所見）',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  breast_breast_ultrasound_guidance_category varchar(100) [
+    logical_name: '【乳房】乳腺超音波指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  uterus_cytology_smear varchar(100) [
+    logical_name: '【子宮】細胞診・スメア',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  uterus_cytology_bethesda_classification varchar(100) [
+    logical_name: '【子宮】細胞診・ベセスダ分類',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  uterus_uterine_guidance_category varchar(100) [
+    logical_name: '【子宮】支給指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  hepatitis_hbs_antigen varchar(100) [
+    logical_name: '【肝炎】HBｓ抗原',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  hepatitis_hepatitis_b_hbs_antigen_guidance_category varchar(100) [
+    logical_name: '【肝炎】肝炎B型肝炎HBｓ抗原指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  hepatitis_hcv_antibody varchar(100) [
+    logical_name: '【肝炎】HCV抗体',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  hepatitis_hcv_nucleic_acid_amplification_test varchar(100) [
+    logical_name: '【肝炎】HCV核酸増幅検査',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  hepatitis_hepatitis_c_hcv_guidance_category varchar(100) [
+    logical_name: '【肝炎】肝炎Ｃ型肝炎HCV指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  prostate_psa_prostate_specific_antigen varchar(100) [
+    logical_name: '【前立腺】PSA（前立腺特異抗原）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  prostate_guidance_category varchar(100) [
+    logical_name: '【前立腺】前立腺指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_md_method_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】MD法（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_md_method_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】MD法（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_cxd_method_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】CXD法（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_cxd_method_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】CXD法（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_dip_method_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】DIP法（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_dip_method_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】DIP法（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_sxa_method_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】SXA法（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_sxa_method_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】SXA法（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_pqct_method_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】pQCT法（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_pqct_method_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】pQCT法（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_rems_method_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】REMS法（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_rems_method_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】REMS法（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_dxa_method_lumbar_spine_only_scan_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】DXA法・腰椎撮影のみ（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_dxa_method_lumbar_spine_only_scan_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】DXA法・腰椎撮影のみ（（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_dxa_method_lumbar_spine_and_femur_simultaneous_scan_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】DXA法・腰椎撮影と大腿骨同時撮影（（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_dxa_method_lumbar_spine_and_femur_simultaneous_scan_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】DXA法・腰椎撮影と大腿骨同時撮影（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_age_matched_comparison varchar(100) [
+    logical_name: '【骨密度】超音波（同年齢比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_young_adult_comparison varchar(100) [
+    logical_name: '【骨密度】超音波（若年時比較）',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  bone_density_guidance_category varchar(100) [
+    logical_name: '【骨密度】骨粗鬆症指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  overall_findings_guidance_category varchar(512) [
+    logical_name: '【総合所見】指導区分',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  overall_findings_unmeasurable_test_not_performed varchar(512) [
+    logical_name: '【総合所見】測定不可能・検査未実施の理由',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  overall_findings_physician_diagnosis_assessment varchar(512) [
+    logical_name: '【総合所見】医師の診断・判定',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  metabolic_syndrome_metabolic_syndrome_assessment varchar(512) [
+    logical_name: '【メタボリックシンドローム判定】メタボリックシンドローム判定',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  health_checkup_result_storage_application_flag varchar(1) [
+    logical_name: '健診結果格納通適用Flag',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// アプリ利用者健診結果情報
+Table t_app_user_health_checkup_result [
+  subject_area_id: 'SA_04',
+  table_id: 'ENT_04_003',
+  logical_name: 'アプリ利用者健診結果情報',
+  description: 'アプリ利用者の健診結果および健診項目別の測定・所見情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  gastric_gastric_x_ray_guidance_category varchar(100) [
+    logical_name: '【胃部】胃部X線指導区分',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+}
+
+// アプリ利用者アンケート回答情報
+Table t_app_user_survey_response [
+  subject_area_id: 'SA_05',
+  table_id: 'ENT_05_001',
+  logical_name: 'アプリ利用者アンケート回答情報',
+  description: 'アプリ利用者のアンケート回答内容、回答日時および回答状態を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  survey_question_id varchar(64) [
+    logical_name: 'アンケート設問ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  survey_response varchar(1000) [
+    logical_name: 'アンケート回答',
+    logical_type: '文字列',
+    length: 1000
+  ]
+
+  survey_response_date varchar(10) [
+    logical_name: 'アンケート回答年月日',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  survey_response_status varchar(64) [
+    logical_name: 'アンケート回答ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// アプリ利用者イベント申込情報
+Table t_app_user_event_registration [
+  subject_area_id: 'SA_05',
+  table_id: 'ENT_05_002',
+  logical_name: 'アプリ利用者イベント申込情報',
+  description: 'アプリ利用者のイベント参加申込、申込人数および申込状態を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  app_user_id varchar(64) [
+    logical_name: 'アプリ利用者識別ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  event_slot_id varchar(64) [
+    logical_name: 'イベントスロットID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  event_applicant_count varchar(20) [
+    logical_name: 'イベント申込人数',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+  event_registration_date varchar(10) [
+    logical_name: 'イベント申込年月日',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  event_registration_status varchar(64) [
+    logical_name: 'イベント申込ステータス',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+}
+
+// データ通信制御
+Table m_data_communication_control [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_006',
+  logical_name: 'データ通信制御',
+  description: '外部または内部とのデータ通信処理における参照先、起動条件および通信方式を管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  request_source_service varchar(100) [
+    logical_name: 'リクエスト元サービス',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  communication_mode varchar(100) [
+    logical_name: '通信モード',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  column_specification_flag varchar(1) [
+    logical_name: 'カラム指定フラグ',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+  reference_target varchar(256) [
+    logical_name: '参照先',
+    logical_type: '文字列',
+    length: 256
+  ]
+
+  trigger_base_point varchar(100) [
+    logical_name: '起動起算点',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  trigger_interval varchar(20) [
+    logical_name: '起動間隔',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+  is_triggered varchar(1) [
+    logical_name: '起動フラグ',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// 画面遷移制御
+Table m_screen_transition_control [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_007',
+  logical_name: '画面遷移制御',
+  description: '画面遷移時の参照先、取得区分および遷移条件を管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  request_source_screen varchar(100) [
+    logical_name: 'リクエスト元画面',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  column_specification_flag varchar(1) [
+    logical_name: 'カラム指定フラグ',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+  acquisition_type varchar(64) [
+    logical_name: '取得区分フラグ',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  reference_target varchar(256) [
+    logical_name: '参照先',
+    logical_type: '文字列',
+    length: 256
+  ]
+
+  screen_transition_flag varchar(1) [
+    logical_name: '画面遷移フラグ',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+  is_triggered varchar(1) [
+    logical_name: '起動フラグ',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// 割当グループ情報
+Table m_assigned_group [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_008',
+  logical_name: '割当グループ情報',
+  description: '処理や管理対象の割当に使用するグループと、割当比率・設定内容・有効状態を管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  group_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'グループID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  group_name varchar(128) [
+    unique,
+    alternateKey: true,
+    not null,
+    logical_name: 'グループ名',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  allocation_ratio varchar(20) [
+    logical_name: '割当比率',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+  group_settings varchar(512) [
+    logical_name: 'グループ設定内容',
+    logical_type: '文字列',
+    length: 512
+  ]
+
+  is_active varchar(1) [
+    logical_name: '有効フラグ',
+    logical_type: '文字列',
+    length: 1
+  ]
+
+}
+
+// API認証用ID/PASS情報
+Table m_api_authentication_credentials [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_009',
+  logical_name: 'API認証用ID/PASS情報',
+  description: '外部API連携に使用する認証用IDおよびパスワードをAPI単位で管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  api_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'API ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  authentication_id varchar(64) [
+    logical_name: '認証用ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  password varchar(255) [
+    logical_name: 'パスワード',
+    logical_type: '文字列',
+    length: 255
+  ]
+
+}
+
+// リトライ上限値情報
+Table m_retry_limit [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_010',
+  logical_name: 'リトライ上限値情報',
+  description: 'APIごとの外部連携・再処理におけるリトライ上限値を管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  api_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'API ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  retry_limit varchar(20) [
+    logical_name: 'リトライ上限値',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+}
+
+// タイムアウト時間情報
+Table m_timeout_duration [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_011',
+  logical_name: 'タイムアウト時間情報',
+  description: 'APIごとの外部連携・処理におけるタイムアウト時間を管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  api_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'API ID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  timeout_duration varchar(20) [
+    logical_name: 'タイムアウト時間',
+    logical_type: '文字列',
+    length: 20
+  ]
+
+}
+
+// ジョブID情報
+Table m_job [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_012',
+  logical_name: 'ジョブID情報',
+  description: 'ジョブの識別子、名称および実行内容を管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  job_id varchar(64) [
+    pk,
+    not null,
+    logical_name: 'ジョブID',
+    logical_type: '文字列',
+    length: 64
+  ]
+
+  job_name varchar(128) [
+    not null,
+    logical_name: 'ジョブ名',
+    logical_type: '文字列',
+    length: 128
+  ]
+
+  job_execution_content varchar(1000) [
+    logical_name: 'ジョブ実行内容',
+    logical_type: '文字列',
+    length: 1000
+  ]
+
+}
+
+// ジョブステータス情報
+Table t_job_status [
+  subject_area_id: 'SA_01',
+  table_id: 'ENT_01_013',
+  logical_name: 'ジョブステータス情報',
+  description: 'ジョブ実行時のステータス、実行日時、エラー日時および障害チケット情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  status varchar(100) [
+    logical_name: 'ステータス',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  executed_at varchar(26) [
+    logical_name: '実行日時',
+    logical_type: '文字列',
+    length: 26
+  ]
+
+  error_at varchar(26) [
+    logical_name: 'エラー日時',
+    logical_type: '文字列',
+    length: 26
+  ]
+
+  incident_ticket varchar(100) [
+    logical_name: '障害チケット',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+}
+
+// ユーザセッション
+Table t_user_session [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_001',
+  logical_name: 'ユーザセッション',
+  description: '認証済みユーザのセッション、認証状態、有効期限およびアクセス日時を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  session_id varchar(22) [
+    pk,
+    not null,
+    logical_name: 'セッションID',
+    logical_type: '文字列',
+    length: 22,
+    remarks: 'java.security.SecureRandomで生成した128bit（16byte）の乱数をBase64urlエンコード（パディングなし）した文字列。'
+  ]
+
+  user_name varchar(128) [
+    logical_name: 'ユーザ名（ID）',
+    logical_type: '文字列',
+    length: 128,
+    remarks: 'ID/PW認証ではログインID、ユーザ認証（PMH認証基盤）ではOPのusernameクレームに対応する値を保持する。業務コンポーネントで管理するユーザマスタとのFKは設定しない。'
+  ]
+
+  principal text [
+    logical_name: '認証情報',
+    logical_type: '文字列',
+    length: 65536,
+    physical_length: 262144,
+    remarks: 'HTTPセッションを使用しない設計のため、リクエストのたびに本カラムの値から認証状態を復元する。'
+  ]
+
+  created_at timestamp [
+    logical_name: '作成日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  last_accessed_at timestamp [
+    logical_name: '最終アクセス日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8,
+    remarks: 'スライディングセッション方式を採用しており、リクエストのたびに更新し、有効期限の延長に用いる。'
+  ]
+
+  expires_at timestamp [
+    logical_name: '有効期限日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8,
+    remarks: 'セッションタイムアウト時間（プロパティ設定可能）を最終アクセス日時に加算して算出する。現在日時が本値を超えた場合、セッションタイムアウトとして無効化する。'
+  ]
+
+  valid boolean [
+    default: true,
+    logical_name: '有効フラグ',
+    logical_type: '真偽値',
+    length: 1,
+    physical_length: 1,
+    remarks: 'ログアウト、バックチャネルログアウト、同時ログイン制御エラー時のセッション無効化等により、本フラグをfalseに更新する。'
+  ]
+
+}
+
+// アクセストークン
+Table t_access_token [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_002',
+  logical_name: 'アクセストークン',
+  description: 'API利用のために発行されたアクセストークンと組織・状態・発行情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  access_token varchar(47) [
+    pk,
+    not null,
+    logical_name: 'アクセストークン',
+    logical_type: '文字列',
+    length: 47,
+    remarks: '先頭4文字の組織種別プレフィックス（muni/medi/mate等）＋256bit（32byte）の乱数をBase64urlエンコード（パディングなし、43文字）した値（計47文字）。文字セットはtoken68に準拠。'
+  ]
+
+  organization_type varchar(16) [
+    logical_name: '組織種別',
+    logical_type: '文字列',
+    length: 16,
+    remarks: '市区町村（muni）、医療機関（medi）、PMH母子保健（mate）等、YyskAccessTokenOrganizationTypeの値を保持する。'
+  ]
+
+  organization_id varchar(64) [
+    logical_name: '組織ID',
+    logical_type: '文字列',
+    length: 64,
+    remarks: '組織種別ごとに参照する組織マスタ（自治体コード等）が異なるため、本テーブルではFKを設定しない。'
+  ]
+
+  status varchar(100) [
+    logical_name: 'ステータス',
+    logical_type: '文字列',
+    length: 100,
+    remarks: '「利用前」「有効」「無効」の3状態を取る。1組織が同時に保持できる件数は、利用前：1、有効：1、無効：制限なし。'
+  ]
+
+  issued_at timestamp [
+    logical_name: '発行日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  updated_at timestamp [
+    logical_name: '更新日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  created_by varchar(100) [
+    logical_name: '登録者',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  updated_by varchar(100) [
+    logical_name: '更新者',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+}
+
+// 認可リクエスト
+Table t_oauth2_authorization_request [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_003',
+  logical_name: '認可リクエスト',
+  description: 'OAuth 2.0認可フローのstate、認証プロバイダおよび認可リクエスト情報を一時的に保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  state varchar(128) [
+    pk,
+    not null,
+    logical_name: 'state',
+    logical_type: '文字列',
+    length: 128,
+    remarks: 'OPからのログイン（コールバック）API呼び出し時に受け取るstateパラメータと照合し、対応する認可リクエストを特定するためのキーとする。CSRF対策にも用いる値。'
+  ]
+
+  registration_id varchar(100) [
+    logical_name: '認証プロバイダID',
+    logical_type: '文字列',
+    length: 100,
+    remarks: 'ログイン開始API・ログイン（コールバック）APIのパス変数「{registrationId}」に対応する値。'
+  ]
+
+  authorization_request text [
+    logical_name: '認可リクエスト',
+    logical_type: '文字列',
+    length: 65536,
+    physical_length: 262144,
+    remarks: '認可エンドポイントURI、クライアントID、リダイレクトURI、スコープ、nonce・PKCE等の追加パラメータを含む。'
+  ]
+
+  created_at timestamp [
+    logical_name: '作成日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8,
+    remarks: '認可フローが完了しないまま放置された一時データを削除する際の判定に用いる想定。'
+  ]
+
+}
+
+// 認証コンテキスト
+Table t_oauth2_authentication_context [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_004',
+  logical_name: '認証コンテキスト',
+  description: 'セッション復元に必要なOAuth 2.0認証プロバイダおよびIDトークン情報を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  session_id varchar(22) [
+    pk,
+    not null,
+    logical_name: 'セッションID',
+    logical_type: '文字列',
+    length: 22,
+    ref: > t_user_session.session_id
+  ]
+
+  registration_id varchar(100) [
+    logical_name: '認証プロバイダID',
+    logical_type: '文字列',
+    length: 100,
+    remarks: 'セッション復元時にOAuth2AuthenticationTokenのauthorizedClientRegistrationIdとして設定する。'
+  ]
+
+  id_token text [
+    logical_name: 'IDトークン',
+    logical_type: '文字列',
+    length: 65536,
+    physical_length: 262144,
+    remarks: 'セッション復元時に本値を解析し、OAuth2AuthenticationToken再構築に必要なIDトークン（クレーム等）を復元する。'
+  ]
+
+  created_at timestamp [
+    logical_name: '作成日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+}
+
+// 認可済クライアント
+Table t_oauth2_authorized_client [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_005',
+  logical_name: '認可済クライアント',
+  description: 'OAuth 2.0で認可されたクライアントのアクセストークン、リフレッシュトークンおよび有効期限を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  client_registration_id varchar(100) [
+    logical_name: 'クライアント登録ID',
+    logical_type: '文字列',
+    length: 100,
+    remarks: 'ログイン開始API・ログイン（コールバック）APIのパス変数「{registrationId}」に対応する値。'
+  ]
+
+  principal_name varchar(200) [
+    logical_name: 'プリンシパル名',
+    logical_type: '文字列',
+    length: 200
+  ]
+
+  access_token_type varchar(100) [
+    logical_name: 'アクセストークン種別',
+    logical_type: '文字列',
+    length: 100,
+    remarks: '例：Bearer'
+  ]
+
+  access_token_value bytea [
+    logical_name: 'アクセストークン値',
+    logical_type: 'バイナリ',
+    length: 16384,
+    physical_length: 16384
+  ]
+
+  access_token_issued_at timestamp [
+    logical_name: 'アクセストークン発行日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  access_token_expires_at timestamp [
+    logical_name: 'アクセストークン有効期限日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  access_token_scopes varchar(1000) [
+    default: null,
+    logical_name: 'アクセストークンスコープ',
+    logical_type: '文字列',
+    length: 1000
+  ]
+
+  refresh_token_value bytea [
+    default: null,
+    logical_name: 'リフレッシュトークン値',
+    logical_type: 'バイナリ',
+    length: 16384,
+    physical_length: 16384
+  ]
+
+  refresh_token_issued_at timestamp [
+    default: null,
+    logical_name: 'リフレッシュトークン発行日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  created_at timestamp [
+    default: 'CURRENT_TIMESTAMP',
+    logical_name: '作成日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+}
+
+// SQSトランザクション管理
+Table t_sqs_transaction_mngm [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_006',
+  logical_name: 'SQSトランザクション管理',
+  description: 'SQSメッセージの相関ID、メッセージIDおよびリドライブ後のメッセージIDを保持し、非同期処理の重複管理に利用する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  correlation_id varchar(36) [
+    pk,
+    not null,
+    logical_name: '相関ID',
+    logical_type: '文字列',
+    length: 36,
+    remarks: '「FW_J_COMMON_15 非同期処理実行依頼」にてUUIDとして生成し、SQSメッセージ属性（JMS_SQSCorrelationID）に設定する。DLQからのリドライブでSQSメッセージIDが変わっても値が変わらないため、本テーブルの主キーとして使用する。'
+  ]
+
+  sqs_message_id varchar(36) [
+    logical_name: 'SQSメッセージID',
+    logical_type: '文字列',
+    length: 36,
+    remarks: 'クラウドサービス障害時の解析を容易にするため永続化する。'
+  ]
+
+  redrive_sqs_message_id varchar(36) [
+    logical_name: 'リドライブSQSメッセージID',
+    logical_type: '文字列',
+    length: 36,
+    remarks: '受信したメッセージのSQSメッセージIDが本テーブルのSQSメッセージIDと一致しない場合、DLQからのリドライブと判断し、本カラムを更新する。'
+  ]
+
+}
+
+// 非同期処理停止マスタ
+Table m_stop_async [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_007',
+  logical_name: '非同期処理停止マスタ',
+  description: 'SQS非同期処理の受信を停止する対象アプリケーション名を管理する。',
+  table_type: 'リソース系',
+  initial_record: '有',
+  retention_period: '-',
+  deletion_condition: '利用終了かつ参照先なしの場合に削除（例）'
+] {
+  application_name varchar(100) [
+    pk,
+    not null,
+    logical_name: 'アプリケーション名',
+    logical_type: '文字列',
+    length: 100,
+    remarks: 'spring.application.nameプロパティの値に対応する。本テーブルに当該アプリケーション名のレコードが存在する間はSQSからのメッセージ受信を停止し、レコードが存在しない（削除された）場合は受信を再開する、存在有無によって状態を制御するテーブルである。'
+  ]
+
+}
+
+// 重複実行制御用ロック
+Table t_job_duplicate_control [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_008',
+  logical_name: '重複実行制御用ロック',
+  description: 'ジョブの重複実行を防止するためのロックキーと登録日時を保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  lock_key varchar(256) [
+    pk,
+    not null,
+    logical_name: 'ロックキー',
+    logical_type: '文字列',
+    length: 256,
+    remarks: 'ジョブ名とジョブパラメータのハッシュ値を連結した文字列。JobOperator#start／restart呼び出し前に、本テーブルへユニーク値として登録（別トランザクションで即時コミット）し、主キー制約違反（DuplicateKeyException）の発生により同一ジョブの同時実行を検知する。ジョブ開始前（DefaultJobExecutionListener#beforeJob）およびfinally句で削除する。'
+  ]
+
+  created_at timestamp [
+    logical_name: '登録日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8,
+    remarks: '参照文書に明示的なカラムとしての記載はないが、「正常にレコードが削除されず残存した場合のバッチによる定期削除」を実現するために、経過時間の判定に用いる想定。詳細設計で確定すること。'
+  ]
+
+}
+
+// StepFunction送信結果
+Table t_sfn_send_result [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_009',
+  logical_name: 'StepFunction送信結果',
+  description: 'StepFunctionsへ送信したタスクのジョブインスタンスIDと出力データを保持する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  job_instance_id bigint [
+    pk,
+    not null,
+    logical_name: 'ジョブインスタンスID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    ref: > batch_job_instance.job_instance_id,
+    remarks: 'ジョブ名とジョブパラメータの組み合わせで一意となる、Spring BatchのJobInstanceのID。送信時、JobSyncronizationManagerクラスを用いて現在のスレッドに紐づくジョブコンテキスト情報から取得する。'
+  ]
+
+  output text [
+    logical_name: 'タスクの出力データ',
+    logical_type: '文字列',
+    length: 65536,
+    physical_length: 262144,
+    remarks: 'JSON文字列。ジョブ再実行時、本テーブルに該当ジョブインスタンスIDのレコードがあれば、保存された値を用いてStepFunctionsへ再送信する。'
+  ]
+
+}
+
+// ジョブインスタンス
+Table batch_job_instance [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_010',
+  logical_name: 'ジョブインスタンス',
+  description: 'Spring Batchの永続化用として、ジョブインスタンスとジョブキーを管理する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  job_instance_id bigint [
+    pk,
+    not null,
+    logical_name: 'ジョブインスタンスID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    remarks: 'Spring Batchが採番するシーケンス（BATCH_JOB_INSTANCE_SEQ）から値を割り当てる'
+  ]
+
+  version bigint [
+    logical_name: 'バージョン',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    remarks: 'Spring Batchが内部で管理する値'
+  ]
+
+  job_name varchar(100) [
+    not null,
+    logical_name: 'ジョブ名',
+    logical_type: '文字列',
+    length: 100,
+    remarks: 'ジョブキーとの組み合わせで一意（制約名：JOB_INST_UN）'
+  ]
+
+  job_key varchar(32) [
+    not null,
+    logical_name: 'ジョブキー',
+    logical_type: '文字列',
+    length: 32,
+    remarks: 'ジョブ名との組み合わせがユニークになるようDB制約されており、同一パラメータでの二重実行を防止する'
+  ]
+
+}
+
+// ジョブ実行
+Table batch_job_execution [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_011',
+  logical_name: 'ジョブ実行',
+  description: 'Spring Batchの永続化用として、ジョブ実行の状態、開始・終了時刻および終了情報を管理する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  job_execution_id bigint [
+    pk,
+    not null,
+    logical_name: 'ジョブ実行ID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    remarks: 'Spring Batchが採番するシーケンス（BATCH_JOB_EXECUTION_SEQ）から値を割り当てる'
+  ]
+
+  version bigint [
+    logical_name: 'バージョン',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  job_instance_id bigint [
+    not null,
+    logical_name: 'ジョブインスタンスID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    ref: > batch_job_instance.job_instance_id
+  ]
+
+  create_time timestamp [
+    logical_name: '作成日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  start_time timestamp [
+    default: null,
+    logical_name: '開始日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  end_time timestamp [
+    default: null,
+    logical_name: '終了日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  status varchar(10) [
+    logical_name: 'ステータス',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  exit_code varchar(2500) [
+    logical_name: '終了コード',
+    logical_type: '文字列',
+    length: 2500
+  ]
+
+  exit_message varchar(2500) [
+    logical_name: '終了メッセージ',
+    logical_type: '文字列',
+    length: 2500
+  ]
+
+  last_updated timestamp [
+    logical_name: '更新日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+}
+
+// ジョブ実行パラメータ
+Table batch_job_execution_params [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_012',
+  logical_name: 'ジョブ実行パラメータ',
+  description: 'Spring Batchの永続化用として、ジョブ実行に渡されたパラメーターを管理する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  job_execution_id bigint [
+    not null,
+    logical_name: 'ジョブ実行ID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    ref: > batch_job_execution.job_execution_id,
+    remarks: '本テーブルに主キー（PK）は定義されていない'
+  ]
+
+  parameter_name varchar(100) [
+    not null,
+    logical_name: 'パラメータ名',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  parameter_type varchar(100) [
+    not null,
+    logical_name: 'パラメータ型',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  parameter_value varchar(2500) [
+    logical_name: 'パラメータ値',
+    logical_type: '文字列',
+    length: 2500
+  ]
+
+  identifying char(1) [
+    logical_name: '識別フラグ',
+    logical_type: '真偽値',
+    length: 1
+  ]
+
+}
+
+// ジョブ実行コンテキスト
+Table batch_job_execution_context [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_013',
+  logical_name: 'ジョブ実行コンテキスト',
+  description: 'Spring Batchの永続化用として、ジョブ実行コンテキストを管理する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  job_execution_id bigint [
+    pk,
+    not null,
+    logical_name: 'ジョブ実行ID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    ref: > batch_job_execution.job_execution_id
+  ]
+
+  short_context varchar(2500) [
+    not null,
+    logical_name: 'コンテキスト要約',
+    logical_type: '文字列',
+    length: 2500
+  ]
+
+  serialized_context text [
+    logical_name: 'シリアライズ済みコンテキスト',
+    logical_type: '文字列',
+    length: 65536,
+    physical_length: 262144
+  ]
+
+}
+
+// ステップ実行
+Table batch_step_execution [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_014',
+  logical_name: 'ステップ実行',
+  description: 'Spring Batchの永続化用として、ステップ実行の状態、件数および終了情報を管理する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  step_execution_id bigint [
+    pk,
+    not null,
+    logical_name: 'ステップ実行ID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    remarks: 'Spring Batchが採番するシーケンス（BATCH_STEP_EXECUTION_SEQ）から値を割り当てる'
+  ]
+
+  version bigint [
+    logical_name: 'バージョン',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  step_name varchar(100) [
+    not null,
+    logical_name: 'ステップ名',
+    logical_type: '文字列',
+    length: 100
+  ]
+
+  job_execution_id bigint [
+    not null,
+    logical_name: 'ジョブ実行ID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    ref: > batch_job_execution.job_execution_id
+  ]
+
+  create_time timestamp [
+    logical_name: '作成日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  start_time timestamp [
+    default: null,
+    logical_name: '開始日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  end_time timestamp [
+    default: null,
+    logical_name: '終了日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+  status varchar(10) [
+    logical_name: 'ステータス',
+    logical_type: '文字列',
+    length: 10
+  ]
+
+  commit_count bigint [
+    logical_name: 'コミット件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  read_count bigint [
+    logical_name: '読み込み件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  filter_count bigint [
+    logical_name: 'フィルタ件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  write_count bigint [
+    logical_name: '書き込み件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  read_skip_count bigint [
+    logical_name: '読み込みスキップ件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  write_skip_count bigint [
+    logical_name: '書き込みスキップ件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  process_skip_count bigint [
+    logical_name: '処理スキップ件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  rollback_count bigint [
+    logical_name: 'ロールバック件数',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8
+  ]
+
+  exit_code varchar(2500) [
+    logical_name: '終了コード',
+    logical_type: '文字列',
+    length: 2500
+  ]
+
+  exit_message varchar(2500) [
+    logical_name: '終了メッセージ',
+    logical_type: '文字列',
+    length: 2500
+  ]
+
+  last_updated timestamp [
+    logical_name: '更新日時',
+    logical_type: '日時',
+    length: 26,
+    physical_length: 8
+  ]
+
+}
+
+// ステップ実行コンテキスト
+Table batch_step_execution_context [
+  subject_area_id: 'SA_99',
+  table_id: 'ENT_99_015',
+  logical_name: 'ステップ実行コンテキスト',
+  description: 'Spring Batchの永続化用として、ステップ実行コンテキストを管理する。',
+  table_type: 'イベント系',
+  initial_record: '-',
+  retention_period: '1年',
+  deletion_condition: '最終更新から1年経過したデータを削除する。更新されていない場合は登録から起算する。'
+] {
+  step_execution_id bigint [
+    pk,
+    not null,
+    logical_name: 'ステップ実行ID',
+    logical_type: '数値',
+    length: 19,
+    physical_length: 8,
+    ref: > batch_step_execution.step_execution_id
+  ]
+
+  short_context varchar(2500) [
+    not null,
+    logical_name: 'コンテキスト要約',
+    logical_type: '文字列',
+    length: 2500
+  ]
+
+  serialized_context text [
+    logical_name: 'シリアライズ済みコンテキスト',
+    logical_type: '文字列',
+    length: 65536,
+    physical_length: 262144
+  ]
+
+}
+
+TableGroup sa_01_business_common {
+  m_app_user_notice
+  m_app_user_article
+  t_app_user_terms_of_service_consent
+  t_app_user_privacy_policy_consent
+  t_app_user_insight_response_history
+  m_data_communication_control
+  m_screen_transition_control
+  m_assigned_group
+  m_api_authentication_credentials
+  m_retry_limit
+  m_timeout_duration
+  m_job
+  t_job_status
+}
+
+TableGroup sa_02_app_user_and_subscriber {
+  t_subscriber_authentication
+  t_subscriber_auth_registration_availability_notice
+  t_app_user_authentication
+  t_app_user_session
+  t_app_user_account_status
+  t_app_user
+  t_app_user_passkey_settings
+  t_app_user_notification_settings
+  t_app_user_text_to_speech_settings
+  t_app_user_audio_app_integration_settings
+  t_app_user_health_insurance_eligibility
+  t_app_user_eligibility_certificate_handling
+  t_app_user_simulation_parameters
+}
+
+TableGroup sa_03_applications {
+  t_app_user_application_status
+}
+
+TableGroup sa_04_health_checkups {
+  t_app_user_health_checkup_schedule
+  t_app_user_health_checkup_result_entry
+  t_app_user_health_checkup_result
+}
+
+TableGroup sa_05_notifications_and_events {
+  t_app_user_survey_response
+  t_app_user_event_registration
+}
+
+TableGroup sa_99_software_framework {
+  t_user_session
+  t_access_token
+  t_oauth2_authorization_request
+  t_oauth2_authentication_context
+  t_oauth2_authorized_client
+  t_sqs_transaction_mngm
+  m_stop_async
+  t_job_duplicate_control
+  t_sfn_send_result
+  batch_job_instance
+  batch_job_execution
+  batch_job_execution_params
+  batch_job_execution_context
+  batch_step_execution
+  batch_step_execution_context
+}
+
+
+
+

@@ -1,0 +1,38 @@
+{
+  "procurementTitle": "けんぽアプリバージョン１のアプリケーション開発\n及び基盤構築並びに保守業務一式",
+  "documentTitle": "処理方式設計書",
+  "wordFileName": "処理方式設計書.docx",
+  "version": "1.0版",
+  "date": "2026/10/31",
+  "organization": "全国健康保険協会",
+  "revisionTitle": "改版履歴",
+  "tocTitle": "目次",
+  "revisionVersionLabel": "版数",
+  "revisionDateLabel": "制改訂日付",
+  "revisionReasonLabel": "変更理由",
+  "revisionLocationLabel": "変更箇所・変更内容",
+  "revisionAuthorLabel": "変更者",
+  "revisionApproverLabel": "承認者",
+  "wordFormatting": {
+    "tocFontSizePt": 10.5,
+    "heading1FontSizePt": 16,
+    "heading2FontSizePt": 14,
+    "heading3FontSizePt": 12,
+    "bodyFontSizePt": 10.5,
+    "tableFontSizePt": 10.5,
+    "captionFontSizePt": 10.5,
+    "pageNumberFontSizePt": 10.5,
+    "revisionTableFontSizePt": 10.5,
+    "revisionTableColumnWidthsMm": [14, 24, 38, 38, 24, 24]
+  },
+  "revisionHistory": [
+    {
+      "version": "1.0",
+      "date": "2026/10/31",
+      "reason": "-",
+      "location": "初版発行",
+      "author": "NTTD 望月",
+      "approver": "NTTD 山浦"
+    }
+  ]
+}

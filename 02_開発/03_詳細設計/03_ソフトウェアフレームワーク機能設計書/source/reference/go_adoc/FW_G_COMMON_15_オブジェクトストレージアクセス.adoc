@@ -1,0 +1,1476 @@
+= FW_G_COMMON_15 オブジェクトストレージアクセス
+:sectnums:
+:toc: 
+:toclevels: 2
+
+
+== 機能概要
+
+=== 概要
+オブジェクトストレージへアクセスし、ファイルの取得、登録、コピー、削除、オブジェクトの存在確認等の操作を行うAPIを提供する。
+
+=== 前提条件
+前提条件を以下に示す。
+
+なし。
+
+=== 利用ライブラリ
+
+利用ライブラリを以下に示す。
+
+.利用ライブラリ
+[cols = "1,7,7"]
+[options="header"]
+|===
+
+^|No ^|ライブラリ名 ^|説明
+|1 
+|github.com/aws/aws-sdk-go-v2
+|AWSのサービスを使用する。
+|2
+|github.com/aws/aws-xray-sdk-go
+|AWS X-Rayを使用する。
+|3
+|github.com/cockroachdb/errors
+|エラーにデバッグ情報やスタック情報を追加する。
+
+|===
+
+=== コンポーネント
+
+==== コンポーネント図
+
+コンポーネントの相関図を以下に示す。
+
+image:images/s3_component_v2.png[,] +
+s3（着色部）：本機能 
+
+
+
+==== コンポーネント一覧
+
+コンポーネント一覧を以下に示す。
+
+.コンポーネント一覧
+[cols = "1,7,7"]
+[options="header"]
+|===
+^|No ^|コンポーネント名 ^|説明
+
+|1 |ビジネスロジック |ビジネスロジック。 +
+ビジネスロジックの構造体。ビジネスロジックの関数、フィールドを使用するため、ビジネスロジック毎に実装する。
+|2 |defaultS3Accessor |オブジェクトストレージアクセスの構造体。
+|3 |S3Accessor |オブジェクトストレージアクセスのインターフェイス。
+|4 |appConfigConfig |リソースや環境設定の設定をする。
+|5 |commoncontext |コンテキストの取得や設定をする。
+|6 |Logger |ロギングのインターフェイス。
+|7 |MessageSource |メッセージ管理のインターフェイス。
+|8 |sdkhttpclient |タイムアウトやリトライ設定を行う。
+|9 |github.com/aws/aws-sdk-go-v2 |AWSのサービスを使用する。
+|10 |github.com/aws/aws-xray-sdk-go|AWS X-Rayを使用する。
+|11 |github.com/cockroachdb/errors |エラーにデバッグ情報やスタック情報を追加する。
+|===
+
+
+== 機能詳細
+
+=== API仕様
+
+[cols = "1,2,3,2,2,2,2"]
+[options="header"]
+|===
+^|No	^|関数名 ^|関数説明 ^|引数/戻値	^|型	^|論理項目名 ^|備考
+.4+|1
+.4+|Copy
+.4+|同一S3バケット上でファイルをコピーする。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|S3上でのコピー元ファイルパス
+|-
+
+|引数
+|string
+|S3上でのコピー先ファイルパス
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|既にコピー先にファイルが存在する場合は上書きする。
+
+.5+|2
+.5+|CopyAcrossBuckets
+.5+|バケットをまたいでファイルをコピーする。
+|引数
+|string
+|コピー元バケット名 
+|-  
+
+|引数
+|string
+|S3上でのコピー元ファイルパス
+|-
+
+|引数
+|string
+|コピー先バケット名   
+|-
+
+|引数
+|string
+|S3上でのコピー先ファイルパス
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|既にコピー先にファイルが存在する場合は上書きする。
+
+.5+|3
+.5+|CopyFolder
+.5+|同一S3バケット上でフォルダをコピーする。
+|引数
+|string
+|バケット名  
+|- 
+
+|引数
+|string
+|コピーしたいフォルダのパス
+|バケット直下の場合：""。
+
+|引数
+|string
+|コピー先パス
+|バケット直下の場合：""。
+
+|引数
+|bool
+|直下全てのファイルとフォルダをコピーするかどうか
+|・true：直下すべてのファイルとフォルダをコピーする。 +
+・false：直下のファイルのみコピーする。
+
+|戻値
+|error
+|エラーオブジェクト
+|・既にコピー先にファイルが存在する場合は上書きする。 +
+・コピー途中でエラーが発生した場合、エラーが発生した時点で処理が終了するため、一部コピーがされたファイルが残る可能性がある。
+
+.6+|4
+.6+|CopyFolderAcrossBuckets
+.6+|バケットをまたいでフォルダをコピーする。
+|引数
+|string
+|コピー元バケット名
+|-   
+
+|引数
+|string
+|コピーしたいフォルダのパス
+|-
+
+|引数
+|string
+|コピー先バケット名   
+|-
+
+|引数
+|string
+|コピー先パス
+|-
+
+|引数
+|bool
+|直下全てのファイルとフォルダをコピーするかどうか。
+|・true：直下すべてのファイルとフォルダをコピーする。 +
+・false：直下のファイルのみコピーする。
+
+|戻値
+|error
+|エラーオブジェクト
+|・既にコピー先にファイルが存在する場合は上書きする。 +
+・コピー途中でエラーが発生した場合、エラーが発生した時点で処理が終了するため、一部コピーがされたファイルが残る可能性がある。
+
+.3+|5
+.3+|Delete
+.3+|S3バケット上のファイルを削除する。本関数は、バージョニングが有効なバケットでは最新バージョンを削除マーカーとして設定する論理削除となる。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|削除したいファイルのファイルパス
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.3+|6
+.3+|DeleteAllVersions
+.3+|S3バケット上のファイルを過去バージョン含めて全て削除する。本関数で削除した後は、バージョニングが有効なバケットであっても削除したファイルの過去バージョンを復元することはできない。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|削除したいファイルのファイルパス
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|・指定されたオブジェクトが存在しない場合、エラーを返却する。 +
+・削除途中でエラーが発生した場合、エラーが発生した時点で処理を終了しエラーを返却するため、一部削除されないバージョンが残る可能性がある。
+
+.4+|7
+.4+|DeleteByVersionId
+.4+|S3バケット上の指定されたバージョン情報を持つファイルを削除する。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|削除したいファイルのファイルパス
+|-
+
+|引数
+|string
+|削除したいファイルのバージョン情報
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|8
+.4+|DeleteFolder
+.4+|S3バケット上のフォルダに含まれる全てのファイルおよびフォルダ、またはそのフォルダ直下のファイルのみを削除する。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|削除したいフォルダのパス
+|直下の場合：""。
+
+|引数
+|bool
+|直下すべてのファイルとフォルダを削除するかどうか
+|・true：直下すべてのファイルとフォルダを削除する。 +
+・false：直下のファイルのみ削除する。
+
+|戻値
+|error
+|エラーオブジェクト
+|削除途中でエラーが発生した場合、エラーが発生した時点で処理が終了するため、一部削除されないファイルが残る可能性がある。
+
+.4+|9
+.4+|Download
+.4+|指定されたS3バケットから[]byte形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|ダウンロードしたいファイルのパス
+|-
+
+|戻値
+|[]byte
+|コンテント
+|ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.5+|10
+.5+|DownloadAllVersionsToDirectory
+.5+|指定されたファイルについて、全てのバージョンをダウンロードし、指定されたディレクトリに保存する。 +
+※出力ファイル名はダウンロード対象ファイル名に最終変更日時を付与したものとなる。また、最終変更日時が複数バージョンで重複する場合は、末尾に連番を付与する。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|ダウンロードしたいファイルのパス
+|-
+
+|引数
+|string
+|保存先のディレクトリパス
+|-
+
+|戻値
+|[]DownloadAllVersionsToDirectoryOutput
+|ダウンロードしたファイル情報のスライス
+|保存先ディレクトリおよびファイルは、呼び出し元で使用後削除すること。本関数内での削除は行わない。
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|11
+.4+|DownloadAsReader
+.4+|S3上のファイルをReadCloser形式でダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|ダウンロードしたいファイルのパス
+|-
+
+|戻値
+|io.ReadCloser
+|コンテントのReadCloser
+|返却したリーダーは利用終了後にクローズ処理を行うこと。
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|12
+.4+|DownloadAsString
+.4+|指定されたS3バケットからstring形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 +
+※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|ダウンロードしたいファイルのパス
+|-
+
+|戻値
+|string
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|13
+.4+|DownloadToFile
+.4+|指定されたS3バケットからファイル形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。
+
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|ダウンロードしたいファイルのパス
+|-
+
+|引数
+|string
+|保存先のファイルパス
+|ディレクトリ名ではなく、ファイル名を指定する。
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|14
+.4+|DownloadToWriter
+.4+|指定されたS3バケットから渡されたWriterにデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。
+
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|ダウンロードしたいファイルのパス
+|-
+
+|引数
+|io.WriterAt
+|ダウンロード先のWriter
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|15
+.4+|Exists
+.4+|S3上に指定されたオブジェクトが存在するかチェックする。
+
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|存在チェックしたいオブジェクトのパス
+|-
+
+|戻値
+|bool
+|存在チェックしたオブジェクトの結果
+|存在する場合はtrue、しない場合またはエラーが発生した場合はfalse。
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|16
+.4+|GetMetadata
+.4+|指定されたオブジェクトのメタデータを取得する。
+
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|メタデータを取得したいオブジェクトのパス
+|-
+
+|戻値
+|*s3.HeadObjectOutput
+|メタデータ取得結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|17
+.4+|GetSize
+.4+|指定されたS3上のオブジェクトのサイズを取得する。
+
+|引数
+|string
+|バケット名   
+|-
+
+|引数
+|string
+|ファイルサイズを取得したいオブジェクトのパス
+|-
+
+|戻値
+|int64
+|ファイルサイズ（Byte）
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|18
+.4+|List
+.4+|指定されたprefixに合致するオブジェクトのリストを[]types.Object形式で取得する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|取得対象の条件となるオブジェクトキーのprefix
+|条件なし（バケット内全て）とする場合、空文字（""）とすること。
+
+|戻り値
+|[]types.Object
+|ファイル一覧取得結果のスライス
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|19
+.4+|ListKeys
+.4+|指定されたprefixに合致するオブジェクトのリストを[]string形式で取得する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|取得対象の条件となるオブジェクトキーのprefix
+|条件なし（バケット内全て）とする場合、空文字（""）とすること。
+
+|戻値
+|[]string
+|ファイル名のリスト
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.6+|20
+.6+|ReadAt
+.6+|S3から指定したバイト範囲で対象を取得する。この関数ではマルチパートダウンロードを行わない。
+
+※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|ダウンロードしたいファイルのパス
+|-
+
+|引数
+|[]byte
+|読み込みたい領域分を確保したbyteスライス
+|-
+
+|引数
+|int64
+|オフセット
+|-
+
+|戻値
+|int
+|取得したバイト数
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|・offsetが対象bodyのサイズより大きい場合：InvalidRangeエラーを返却する。 +
+・offsetのサイズが負数の場合、引数チェックエラーを返却する。 +
+・offsetから開始してpに確保されている領域分だけデータをダウンロードするが、その際にファイルの終端を超過した場合（ファイルの終端を超過するダウンロード要求）はunexpected EOFエラーを返却する。
+
+.4+|21
+[[api_Upload]]
+.4+|Upload
+.4+|指定されたS3バケットのパスに[]byte形式でデータをアップロードする。処理データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.5+|22
+.5+|UploadRetOutput
+.5+|API仕様は<<api_Upload, Upload>>を参照。本関数は補償トランザクション用の関数である<<api_UploadCompensatingTransaction, UploadCompensatingTransaction>>から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|*manager.UploadOutput
+|アップロード結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|23
+[[api_UploadCompensatingTransaction]]
+.4+|UploadCompensatingTransaction
+.4+|API仕様は<<api_Upload, Upload>>を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|24
+[[api_UploadFile]]
+.4+|UploadFile
+.4+|指定されたS3バケットのパスにファイルをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|ファイル名を含めたアップロード先のパス
+|-
+
+|引数
+|string
+|アップロードしたいファイルのパス
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.5+|25
+.5+|UploadFileRetOutput
+.5+|API仕様は<<api_UploadFile, UploadFile>>を参照。本関数は補償トランザクション用の関数である<<api_UploadFileCompensatingTransaction, UploadFileCompensatingTransaction>>から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|*manager.UploadOutput
+|アップロード結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|26
+[[api_UploadFileCompensatingTransaction]]
+.4+|UploadFileCompensatingTransaction
+.4+|API仕様は<<api_UploadFile, UploadFile>>を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|27
+[[api_UploadFromReader]]
+.4+|UploadFromReader
+.4+|指定されたReaderの内容をS3へアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。
+
+※引数のReaderは呼び出し元でクローズする必要がある。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|ファイル名を含めたアップロード先のパス
+|-
+
+|引数
+|io.Reader
+|アップロードしたいデータが含まれるReader
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.5+|28
+.5+|UploadFromReaderRetOutput
+.5+|API仕様は<<api_UploadFromReader, UploadFromReader>>を参照。本関数は補償トランザクション用の関数である<<api_UploadFromReaderCompensatingTransaction, UploadFromReaderCompensatingTransaction>>から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|*manager.UploadOutput
+|アップロード結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|29
+[[api_UploadFromReaderCompensatingTransaction]]
+.4+|UploadFromReader +
+CompensatingTransaction
+.4+|API仕様は<<api_UploadFromReader, UploadFromReader>>を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|30
+[[api_UploadString]]
+.4+|UploadString
+.4+|指定されたS3バケットのパスに文字列データをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|ファイル名を含めたアップロード先のパス
+|-
+
+|引数
+|string
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.5+|31
+.5+|UploadStringRetOutput
+.5+|API仕様は<<api_UploadString, UploadString>>を参照。本関数は補償トランザクション用の関数である<<api_UploadStringCompensatingTransaction, UploadStringCompensatingTransaction>>から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|*manager.UploadOutput
+|アップロード結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|32
+[[api_UploadStringCompensatingTransaction]]
+.4+|UploadString +
+CompensatingTransaction
+.4+|API仕様は<<api_UploadString, UploadString>>を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|33
+[[api_UploadStringWithOwnerFullControl]]
+.4+|UploadStringWithOwnerFullControl
+.4+|「FULL_CONTROL」のACLオプション付きで指定されたS3バケットにstring形式でアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|ファイル名を含めたアップロード先のパス
+|-
+
+|引数
+|string
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.5+|34
+.5+|UploadStringWithOwnerFullControl +
+RetOutput
+.5+|API仕様は<<api_UploadStringWithOwnerFullControl, UploadStringWithOwnerFullControl>>を参照。本関数は補償トランザクション用の関数である<<api_UploadStringWithOwnerFullControlCompensatingTransaction, UploadStringWithOwnerFullControlCompensatingTransaction>>から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|*manager.UploadOutput
+|アップロード結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|35
+[[api_UploadStringWithOwnerFullControlCompensatingTransaction]]
+.4+|UploadStringWithOwnerFullControl +
+CompensatingTransaction
+.4+|API仕様は<<api_UploadStringWithOwnerFullControl, UploadStringWithOwnerFullControl>>を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|36
+[[api_UploadWithOwnerFullControl]]
+.4+|UploadWithOwnerFullControl
+.4+|「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに[]byte形式でアップロードする。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|ファイル名を含めたアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.5+|37
+.5+|UploadWithOwnerFullControl +
+RetOutput
+.5+|API仕様は<<api_UploadWithOwnerFullControl, UploadWithOwnerFullControl>>を参照。本関数は補償トランザクション用の関数である<<api_UploadWithOwnerFullControlCompensatingTransaction, UploadWithOwnerFullControlCompensatingTransaction>>から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|*manager.UploadOutput
+|アップロード結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+.4+|38
+[[api_UploadWithOwnerFullControlCompensatingTransaction]]
+.4+|UploadWithOwnerFullControl +
+CompensatingTransaction
+.4+|API仕様は<<api_UploadWithOwnerFullControl, UploadWithOwnerFullControl>>を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+
+.5+|39
+.5+|UploadWithOwnerFullControlRetOutput
+.5+|「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに[]byte形式でアップロードする。
+
+|引数
+|string
+|バケット名
+|-
+
+|引数
+|string
+|アップロードファイル名を含むアップロード先のパス
+|-
+
+|引数
+|[]byte
+|コンテント
+|-
+
+|戻値
+|*manager.UploadOutput
+|アップロード結果
+|-
+
+|戻値
+|error
+|エラーオブジェクト
+|-
+
+|===
+
+=== プロパティ
+本機能で使用するプロパティを以下に示す。
+
+[options="header"]
+|===
+^|No ^|キー（論理名） ^|キー（物理名） ^| 概要 ^|デフォルト値
+
+|1
+|ローカルエンドポイントURL
+|Y00_S3_LOCAL_ENDPOINT
+|ローカルで使用するS3のエンドポイントURL。ローカルエンドポイントURLが設定されている場合、各種設定をローカル用にする。
+|-
+
+|2
+|S3ローカルアクセスキー
+|Y00_S3_LOCAL_ACCESS_KEY
+|ローカルで使用するS3のアクセスキー。ローカルエンドポイントURLが設定されている場合のみ使用される。
+|minioadmin
+
+|3
+|S3ローカルシークレットアクセスキー
+|Y00_S3_LOCAL_SECRET_KEY
+|ローカルで使用するS3のシークレットアクセスキー。ローカルエンドポイントURLが設定されている場合のみ使用される。
+|minioadmin
+
+|4
+|マルチパートアップロードパートサイズ
+|Y00_S3_UPLOAD_PART_SIZE_MIB
+|マルチパートアップロードで使用するパートサイズ（MiB）。最小5MiBのため5以上の値を指定すること。
+|5
+
+
+|5
+|マルチパートダウンロードパートサイズ
+|Y00_S3_DOWNLOAD_PART_SIZE_MIB
+|マルチパートダウンロードで使用するパートサイズ（MiB）。最小5MiBのため5以上の値を指定すること。
+|5
+
+|6
+|アップロード並列数
+|Y00_S3_UPLOAD_CONCURRENCY
+|アップロード時の並列数。
+|5
+
+|7
+|ダウンロード並列数
+|Y00_S3_DOWNLOAD_CONCURRENCY
+|ダウンロード時の並列数。
+|5
+
+|8
+|最大取得数
+|Y00_S3_MAX_KEY_NUM
+|ListやCopy関数でS3から一度に取得できる数。最大1000。
+|1000
+
+
+|===
+
+== 使用例
+
+* 本サービスの使用例を以下に示す。
+
+初期化処理
+****
+```golang
+package main
+
+import (
+	// 省略...
+	
+	"gitlab.ere.cicd.local/architecture-team/appbase.git/pkg/component"
+)
+
+// 業務の初期化処理
+func initBiz(ac component.ApplicationContext, r *gin.Engine) {
+
+	// 省略...
+	
+	// サービスの作成
+	// ApplicationContextのGetS3Accessor関数を呼び出してS3Accessorを取得し、コンポーネントにDIする
+	todoService := service.New(ac.GetLogger(), ac.GetApConfig(), todoRepository, asyncMessageRepository, ac.GetS3Accessor())
+
+	// 省略...
+}
+
+```
+****
+
+ダウンロード
+****
+```golang
+	// バケット名
+	var bucketName string = "bucket-name"
+	// S3バケットからダウンロードしたいファイルのパス
+	var keyPath string = "dir/samplefile.txt"
+
+	// []byteでダウンロード
+	data, err := ts.s3Accessor.Download(bucketName, keyPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// stringでダウンロード
+	str, err := ts.s3Accessor.DownloadAsString(bucketName, keyPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// fileでダウンロード
+	// 出力先ファイルの作成
+	filepath := filepath.Join(os.TempDir(), fmt.Sprintf("sample-api-go_%s.tmp", ts.uuid.GetUuid()))
+	// ダウンロード
+	err = ts.s3Accessor.DownloadToFile(bucketName, keyPath, filepath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// 省略...任意の処理
+	// 不要ファイルの削除
+	err = os.Remove(filepath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// Readerでダウンロード
+	reader, err := ts.s3Accessor.DownloadAsReader(bucketName, keyPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// 省略...任意の処理
+	// Reader終了処理
+	err = reader.Close()
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// 一部だけダウンロード
+	// offsetを12として、36バイトダウンロードする例
+	readAtData := make([]byte, 36)
+	_, err = ts.s3Accessor.ReadAt(bucketName, keyPath, readAtData, 12)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// 全バージョンダウンロード
+	tmpPath, err := os.MkdirTemp("", "sample-api-go")
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	downloadAllVersionsToDirectoryOutput, err := ts.s3Accessor.DownloadAllVersionsToDirectory(bucketName, keyPath, tmpPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	for i, output := range downloadAllVersionsToDirectoryOutput {
+		ts.log.Debug("%3d: filepath: %s, versionId: %s, lastModified: %v", i+1, output.FilePath, output.VersionId, output.LastModified)
+	}
+
+	// 省略...
+```	
+****
+
+アップロード
+****
+```golang
+	// アップロードデータ
+	var json []byte
+	// アップロードファイルパス
+	var filepath string
+
+	// 省略...
+
+	// []byteでアップロード
+	err = ts.s3Accessor.Upload(bucketName, fmt.Sprintf("sample-api-go/%s.json", todo.Id), json)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// stringでアップロード
+	err = ts.s3Accessor.UploadString(bucketName, fmt.Sprintf("sample-api-go/%s_string.json", todo.Id), string(json))
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// string（FullACL）でアップロード
+	err = ts.s3Accessor.UploadStringWithOwnerFullControl(bucketName, fmt.Sprintf("sample-api-go/%s_string_fullacl.json", todo.Id), string(json))
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// fileでアップロード
+	err = ts.s3Accessor.UploadFile(bucketName, fmt.Sprintf("sample-api-go/%s_file.json", todo.Id), filepath)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// Readerでアップロード
+	reader, err := os.Open(filepath)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	err = ts.s3Accessor.UploadFromReader(bucketName, fmt.Sprintf("sample-api-go/%s_reader.json", todo.Id), reader)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	err = reader.Close()
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// 省略...
+```	
+****
+
+アップロード（補償トランザクション）。 +
+エラー時に補償トランザクションでアップロードしたデータを削除する。補償トランザクション用のアップロードはバージョン情報を用い、アップロードしたバージョンのデータを削除する。そのためバージョニングが有効なバケットでのみ利用可能。 +
+補償トランザクション用のアップロードはtransaction.TransactionalS3Accessorを利用する。
+****
+```golang
+	type sampleServiceImpl struct {
+		// 省略...
+		s3Accessor    transaction.TransactionalS3Accessor
+	}
+
+	// アップロードデータ
+	var json []byte
+	// アップロードファイルパス
+	var filepath string
+
+	// 省略...
+
+	// []byteでアップロード
+	err = ts.s3Accessor.UploadCompensatingTransaction(bucketName, fmt.Sprintf("sample-api-go/%s.json", todo.Id), json)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// stringでアップロード
+	err = ts.s3Accessor.UploadStringCompensatingTransaction(bucketName, fmt.Sprintf("sample-api-go/%s_string.json", todo.Id), string(json))
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// string（FullACL）でアップロード
+	err = ts.s3Accessor.UploadStringWithOwnerFullControlCompensatingTransaction(bucketName, fmt.Sprintf("sample-api-go/%s_string_fullacl.json", todo.Id), string(json))
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// fileでアップロード
+	err = ts.s3Accessor.UploadFileCompensatingTransaction(bucketName, fmt.Sprintf("sample-api-go/%s_file.json", todo.Id), filepath)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	// Readerでアップロード
+	reader, err := os.Open(filepath)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	err = ts.s3Accessor.UploadFromReaderCompensatingTransaction(bucketName, fmt.Sprintf("sample-api-go/%s_reader.json", todo.Id), reader)
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	err = reader.Close()
+	if err != nil {
+		return customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// 省略...
+```	
+****
+
+情報取得、存在チェック
+
+****
+```golang
+	// 省略...
+
+	// バケット名
+	var bucketName string = "bucket-name"
+	// 操作対象ファイルパス
+	var keyPath string = "dir/samplefile.txt"
+	
+	// オブジェクト一覧取得
+	// sample-api-goをprefixとして、オブジェクト名の一覧を取得する
+	list, err := ts.s3Accessor.ListKeys(bucketName, "sample-api-go")
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// 存在チェック
+	exists, err := ts.s3Accessor.Exists(bucketName, keyPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+	if !exists {
+		// 存在しない場合、業務エラー
+		return nil, customerrors.NewBusinessError(message.W_EX_8002, todoId)
+	}
+
+	// ファイルサイズ取得
+	size, err := ts.s3Accessor.GetSize(bucketName, keyPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// 省略...
+```	
+****
+
+コピー
+****
+```golang
+	// バケット名
+	var bucketName string = "bucket-name"
+	var bucketName2 string = "bucket-name2"
+	// コピー元ファイルパス
+	var keyPath string = "dir/samplefile.txt"
+
+	// ファイルコピー（同一バケット内）
+	err = ts.s3Accessor.Copy(bucketName, keyPath, keyPath+".copy")
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// フォルダコピー（同一バケット内）
+	// sample-api-goフォルダの配下のファイルとフォルダ全てを対象として、sample-api-go-2フォルダにコピー
+	err = ts.s3Accessor.CopyFolder(bucketName, "sample-api-go", "sample-api-go-2", true)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// ファイルコピー（異なるバケット間）
+	err = ts.s3Accessor.CopyAcrossBuckets(bucketName, keyPath, bucketName2, "ap-kiban/appbase/"+keyPath+".copy")
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// フォルダコピー（異なるバケット間）
+	err = ts.s3Accessor.CopyFolderAcrossBuckets(bucketName, "sample-api-go", bucketName2, "ap-kiban/appbase/sample-api-go", true)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+```	
+****
+
+削除
+****
+```golang
+	// バケット名
+	var bucketName string = "bucket-name"
+	// 削除対象ファイルパス
+	var keyPath string = "dir/samplefile.txt"
+	
+	// ファイル削除
+	err = ts.s3Accessor.Delete(bucketName, keyPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// 全バージョン削除
+	err = ts.s3Accessor.DeleteAllVersions(bucketName, keyPath)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+
+	// フォルダ削除
+	// sample-api-go-2フォルダおよび中に含まれる全てのファイルとフォルダを削除する。
+	err = ts.s3Accessor.DeleteFolder(bucketName, "sample-api-go-2", true)
+	if err != nil {
+		return nil, customerrors.NewSystemError(err, message.E_EX_9001)
+	}
+```	
+****
+
+== その他
+
+その他の本サービスに係る特記すべき事項を以下に示す。
+
+なし。

@@ -1,0 +1,41 @@
+sequenceDiagram
+
+    participant Scheduler as スケジューラ
+    participant Batch as バッチサーバ
+    participant Query as クエリ実行機能
+    participant Metadata as メタデータ管理機能
+    participant LogStore as 操作ログ保管領域
+
+    Scheduler-)Batch: 操作ログ構造化処理の起動
+    activate Batch
+    Batch->>Query: 構造化用SQLの実行要求
+    activate Query
+    Query-->>Batch: クエリ実行ID
+    deactivate Query
+
+    par データの構造化
+        activate Query
+        Query->>Metadata: テーブル定義取得要求
+        activate Metadata
+        Metadata-->>Query: テーブル定義
+        deactivate Metadata
+        Query->>LogStore: Raw操作ログ取得要求
+        activate LogStore
+        LogStore-->>Query: Raw操作ログ
+        deactivate LogStore
+        Query->>Query: データ加工・変換
+        Query->>LogStore: 構造化データ保存要求
+        activate LogStore
+        LogStore-->>Query: 保存結果
+        deactivate LogStore
+        deactivate Query
+    and 実行状況の確認
+        loop 実行が終了するまで
+            Batch->>Query: 実行状況確認要求
+            activate Query
+            Query-->>Batch: 実行状況
+            deactivate Query
+        end
+    end
+
+    deactivate Batch
