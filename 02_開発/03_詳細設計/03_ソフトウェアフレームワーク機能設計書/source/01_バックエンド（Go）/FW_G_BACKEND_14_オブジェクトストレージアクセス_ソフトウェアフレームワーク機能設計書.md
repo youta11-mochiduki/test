@@ -12,23 +12,124 @@
 
 ### 前提条件
 
-前提条件を以下に示す。
-
 なし。
+
+### API一覧
+
+本機能が提供するAPIの一覧を以下に示す。業務で利用できるAPIは、S3Accessorの各APIと、TransactionalS3Accessorの補償トランザクション付きのアップロードである。「[ソフトウェアフレームワーク内で利用するAPI](#ソフトウェアフレームワーク内で利用するapi)」に示すAPI（アクセサの生成、トランザクションの制御、アップロード結果を返すアップロード）は、ソフトウェアフレームワーク内でのみ利用する。
+
+#### ファイルのコピー
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| ファイルのコピー | S3Accessor.Copy(string, string, string, ...ConditionOption) error | 同一S3バケット上でファイルをコピーする。詳細は「[S3Accessor.Copy](#s3accessorcopy)」を参照。 |
+| バケット間のファイルのコピー | S3Accessor.CopyAcrossBuckets(string, string, string, string, ...ConditionOption) error | バケットをまたいでファイルをコピーする。詳細は「[S3Accessor.CopyAcrossBuckets](#s3accessorcopyacrossbuckets)」を参照。 |
+| フォルダのコピー | S3Accessor.CopyFolder(string, string, string, bool) error | 同一S3バケット上でフォルダをコピーする。詳細は「[S3Accessor.CopyFolder](#s3accessorcopyfolder)」を参照。 |
+| バケット間のフォルダのコピー | S3Accessor.CopyFolderAcrossBuckets(string, string, string, string, bool) error | バケットをまたいでフォルダをコピーする。詳細は「[S3Accessor.CopyFolderAcrossBuckets](#s3accessorcopyfolderacrossbuckets)」を参照。 |
+
+#### ファイルの削除
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| ファイルの削除 | S3Accessor.Delete(string, string) error | S3バケット上のファイルを削除する。詳細は「[S3Accessor.Delete](#s3accessordelete)」を参照。 |
+| 全バージョンの削除 | S3Accessor.DeleteAllVersions(string, string) error | S3バケット上のファイルを、過去バージョンを含めてすべて削除する。詳細は「[S3Accessor.DeleteAllVersions](#s3accessordeleteallversions)」を参照。 |
+| バージョンを指定した削除 | S3Accessor.DeleteByVersionId(string, string, string) error | S3バケット上の、指定されたバージョン情報を持つファイルを削除する。詳細は「[S3Accessor.DeleteByVersionId](#s3accessordeletebyversionid)」を参照。 |
+| フォルダの削除 | S3Accessor.DeleteFolder(string, string, bool) error | S3バケット上のフォルダに含まれるファイルを削除する。詳細は「[S3Accessor.DeleteFolder](#s3accessordeletefolder)」を参照。 |
+
+#### ファイルのダウンロード
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| \[\]byte形式のダウンロード | S3Accessor.Download(string, string) (\[\]byte, error) | \[\]byte形式でデータをダウンロードする。詳細は「[S3Accessor.Download](#s3accessordownload)」を参照。 |
+| 全バージョンのダウンロード | S3Accessor.DownloadAllVersionsToDirectory(string, string, string) (\[\]DownloadAllVersionsToDirectoryOutput, error) | 指定されたファイルの全バージョンをダウンロードし、指定されたディレクトリに保存する。詳細は「[S3Accessor.DownloadAllVersionsToDirectory](#s3accessordownloadallversionstodirectory)」を参照。 |
+| ReadCloser形式のダウンロード | S3Accessor.DownloadAsReader(string, string) (io.ReadCloser, error) | ReadCloser形式でデータをダウンロードする。詳細は「[S3Accessor.DownloadAsReader](#s3accessordownloadasreader)」を参照。 |
+| string形式のダウンロード | S3Accessor.DownloadAsString(string, string) (string, error) | string形式でデータをダウンロードする。詳細は「[S3Accessor.DownloadAsString](#s3accessordownloadasstring)」を参照。 |
+| ファイル形式のダウンロード | S3Accessor.DownloadToFile(string, string, string) error | ファイル形式でデータをダウンロードする。詳細は「[S3Accessor.DownloadToFile](#s3accessordownloadtofile)」を参照。 |
+| Writerへのダウンロード | S3Accessor.DownloadToWriter(string, string, io.WriterAt) error | 渡されたWriterにデータをダウンロードする。詳細は「[S3Accessor.DownloadToWriter](#s3accessordownloadtowriter)」を参照。 |
+| バイト範囲の取得 | S3Accessor.ReadAt(string, string, \[\]byte, int64) (int, error) | 指定したバイト範囲のデータを取得する。詳細は「[S3Accessor.ReadAt](#s3accessorreadat)」を参照。 |
+
+#### オブジェクトの情報取得・存在確認
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| 存在確認 | S3Accessor.Exists(string, string) (bool, error) | 指定されたオブジェクトが存在するかどうかを確認する。詳細は「[S3Accessor.Exists](#s3accessorexists)」を参照。 |
+| メタデータの取得 | S3Accessor.GetMetadata(string, string) (\*s3.HeadObjectOutput, error) | 指定されたオブジェクトのメタデータを取得する。詳細は「[S3Accessor.GetMetadata](#s3accessorgetmetadata)」を参照。 |
+| サイズの取得 | S3Accessor.GetSize(string, string) (int64, error) | 指定されたオブジェクトのサイズを取得する。詳細は「[S3Accessor.GetSize](#s3accessorgetsize)」を参照。 |
+| オブジェクトのリストの取得 | S3Accessor.List(string, string) (\[\]types.Object, error) | 指定されたプレフィックスに合致するオブジェクトのリストを取得する。詳細は「[S3Accessor.List](#s3accessorlist)」を参照。 |
+| キーのリストの取得 | S3Accessor.ListKeys(string, string) (\[\]string, error) | 指定されたプレフィックスに合致するオブジェクトのキーのリストを取得する。詳細は「[S3Accessor.ListKeys](#s3accessorlistkeys)」を参照。 |
+
+#### ファイルのアップロード
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| \[\]byte形式のアップロード | S3Accessor.Upload(string, string, \[\]byte, ...ConditionOption) error | \[\]byte形式でデータをアップロードする。詳細は「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照。 |
+| ファイルのアップロード | S3Accessor.UploadFile(string, string, string, ...ConditionOption) error | ファイルをアップロードする。詳細は「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照。 |
+| Readerからのアップロード | S3Accessor.UploadFromReader(string, string, io.Reader, ...ConditionOption) error | Readerの内容をアップロードする。詳細は「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照。 |
+| 文字列のアップロード | S3Accessor.UploadString(string, string, string, ...ConditionOption) error | 文字列データをアップロードする。詳細は「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照。 |
+| ACL付きの文字列のアップロード | S3Accessor.UploadStringWithOwnerFullControl(string, string, string, ...ConditionOption) error | 「FULL_CONTROL」のACLオプション付きで、string形式でアップロードする。詳細は「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照。 |
+| ACL付きの\[\]byte形式のアップロード | S3Accessor.UploadWithOwnerFullControl(string, string, \[\]byte, ...ConditionOption) error | 「FULL_CONTROL」のACLオプション付きで、\[\]byte形式でアップロードする。詳細は「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照。 |
+
+#### マルチパートアップロードの個別操作・オブジェクトの内容の抽出
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| マルチパートアップロードの開始 | S3Accessor.CreateMultipartUpload(string, string) (\*MultipartUploadPartInfo, error) | マルチパートアップロードを開始し、アップロード情報を返す。詳細は「[マルチパートアップロードの個別操作（S3Accessor）](#マルチパートアップロードの個別操作s3accessor)」を参照。 |
+| パートのアップロード | S3Accessor.UploadPart(int32, \*MultipartUploadPartInfo, io.ReadSeeker) (\*s3.UploadPartOutput, error) | マルチパートアップロードの1つのパートをアップロードする。詳細は「[マルチパートアップロードの個別操作（S3Accessor）](#マルチパートアップロードの個別操作s3accessor)」を参照。 |
+| マルチパートアップロードの完了 | S3Accessor.CompleteMultipartUpload(\*MultipartUploadPartInfo) (\*s3.CompleteMultipartUploadOutput, error) | アップロードしたパートを結合し、マルチパートアップロードを完了する。詳細は「[マルチパートアップロードの個別操作（S3Accessor）](#マルチパートアップロードの個別操作s3accessor)」を参照。 |
+| マルチパートアップロードの中止 | S3Accessor.AbortMultipartUpload(\*MultipartUploadPartInfo) (\*s3.AbortMultipartUploadOutput, error) | マルチパートアップロードを中止する。詳細は「[マルチパートアップロードの個別操作（S3Accessor）](#マルチパートアップロードの個別操作s3accessor)」を参照。 |
+| オブジェクトの内容の抽出 | S3Accessor.SelectObjectContent(string, string, string, string, int, int) (\*s3.SelectObjectContentOutput, error) | SQL式でオブジェクトの内容を抽出する（S3 Select）。詳細は「[S3Accessor.SelectObjectContent](#s3accessorselectobjectcontent)」を参照。 |
+
+#### 補償トランザクション付きのアップロード
+
+TransactionalS3Accessor（transactionパッケージ）のAPIである（【[FW_G_BACKEND_08 トランザクション管理](./FW_G_BACKEND_08_トランザクション管理_ソフトウェアフレームワーク機能設計書.md)】を参照）。
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| \[\]byte形式のアップロード（補償トランザクション） | TransactionalS3Accessor.UploadCompensatingTransaction(string, string, \[\]byte, ...ConditionOption) error | Uploadと同じ処理でアップロードし、エラー時に補償トランザクションでアップロードしたデータを削除する。詳細は「[補償トランザクション付きのアップロード（TransactionalS3Accessor）](#補償トランザクション付きのアップロードtransactionals3accessor)」を参照。 |
+| ファイルのアップロード（補償トランザクション） | TransactionalS3Accessor.UploadFileCompensatingTransaction(string, string, string, ...ConditionOption) error | UploadFileと同じ処理でアップロードし、エラー時に補償トランザクションでアップロードしたデータを削除する。詳細は「[補償トランザクション付きのアップロード（TransactionalS3Accessor）](#補償トランザクション付きのアップロードtransactionals3accessor)」を参照。 |
+| Readerからのアップロード（補償トランザクション） | TransactionalS3Accessor.UploadFromReaderCompensatingTransaction(string, string, io.Reader, ...ConditionOption) error | UploadFromReaderと同じ処理でアップロードし、エラー時に補償トランザクションでアップロードしたデータを削除する。詳細は「[補償トランザクション付きのアップロード（TransactionalS3Accessor）](#補償トランザクション付きのアップロードtransactionals3accessor)」を参照。 |
+| 文字列のアップロード（補償トランザクション） | TransactionalS3Accessor.UploadStringCompensatingTransaction(string, string, string, ...ConditionOption) error | UploadStringと同じ処理でアップロードし、エラー時に補償トランザクションでアップロードしたデータを削除する。詳細は「[補償トランザクション付きのアップロード（TransactionalS3Accessor）](#補償トランザクション付きのアップロードtransactionals3accessor)」を参照。 |
+| ACL付きの文字列のアップロード（補償トランザクション） | TransactionalS3Accessor.UploadStringWithOwnerFullControlCompensatingTransaction(string, string, string, ...ConditionOption) error | UploadStringWithOwnerFullControlと同じ処理でアップロードし、エラー時に補償トランザクションでアップロードしたデータを削除する。詳細は「[補償トランザクション付きのアップロード（TransactionalS3Accessor）](#補償トランザクション付きのアップロードtransactionals3accessor)」を参照。 |
+| ACL付きの\[\]byte形式のアップロード（補償トランザクション） | TransactionalS3Accessor.UploadWithOwnerFullControlCompensatingTransaction(string, string, \[\]byte, ...ConditionOption) error | UploadWithOwnerFullControlと同じ処理でアップロードし、エラー時に補償トランザクションでアップロードしたデータを削除する。詳細は「[補償トランザクション付きのアップロード（TransactionalS3Accessor）](#補償トランザクション付きのアップロードtransactionals3accessor)」を参照。 |
+
+#### 排他オプションの生成
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| ETagの一致を条件とする排他オプションの生成 | WithIfMatch(etag string) ConditionOption | 既存オブジェクトのETagが一致する場合のみ更新する排他オプションを生成する。詳細は「[WithIfMatch／WithIfNoneMatch](#withifmatchwithifnonematch)」を参照。 |
+| 新規作成のみとする排他オプションの生成 | WithIfNoneMatch() ConditionOption | オブジェクトが存在しない場合のみ作成する排他オプションを生成する。詳細は「[WithIfMatch／WithIfNoneMatch](#withifmatchwithifnonematch)」を参照。 |
+
+#### ソフトウェアフレームワーク内で利用するAPI
+
+ApplicationContext、トランザクション管理、補償トランザクション付きのアップロードから呼び出すAPIである。業務からは呼び出さないこと。
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| S3アクセサの生成 | NewS3Accessor(logging.Logger, apconfig.Config) (S3Accessor, error) | S3Accessorを生成する。詳細は「[NewS3Accessor](#news3accessor)」を参照。 |
+| S3トランザクションアクセサの生成 | NewTransactionalS3Accessor(apconfig.Config, logging.Logger) (TransactionalS3Accessor, error) | TransactionalS3Accessorを生成する。詳細は「[NewTransactionalS3Accessor](#newtransactionals3accessor)」を参照。 |
+| トランザクションの開始 | TransactionalS3Accessor.StartTransaction(Transaction) | 補償トランザクションの登録先となるトランザクションを設定する。詳細は「[トランザクションの開始・終了（TransactionalS3Accessor）](#トランザクションの開始終了transactionals3accessor)」を参照。 |
+| トランザクションの終了 | TransactionalS3Accessor.EndTransaction() | 設定したトランザクションを解除する。詳細は「[トランザクションの開始・終了（TransactionalS3Accessor）](#トランザクションの開始終了transactionals3accessor)」を参照。 |
+| 補償トランザクションの実行 | TransactionalS3Accessor.DeleteCompensatingTransaction() error | トランザクションに登録したファイルを、バージョンを指定して削除する。詳細は「[TransactionalS3Accessor.DeleteCompensatingTransaction](#transactionals3accessordeletecompensatingtransaction)」を参照。 |
+| \[\]byte形式のアップロード（結果を返す） | S3Accessor.UploadRetOutput(string, string, \[\]byte, ...ConditionOption) (\*manager.UploadOutput, error) | Uploadと同じ処理でアップロードし、アップロード結果を返す。詳細は「[アップロード結果を返すアップロード（S3Accessor）](#アップロード結果を返すアップロードs3accessor)」を参照。 |
+| ファイルのアップロード（結果を返す） | S3Accessor.UploadFileRetOutput(string, string, string, ...ConditionOption) (\*manager.UploadOutput, error) | UploadFileと同じ処理でアップロードし、アップロード結果を返す。詳細は「[アップロード結果を返すアップロード（S3Accessor）](#アップロード結果を返すアップロードs3accessor)」を参照。 |
+| Readerからのアップロード（結果を返す） | S3Accessor.UploadFromReaderRetOutput(string, string, io.Reader, ...ConditionOption) (\*manager.UploadOutput, error) | UploadFromReaderと同じ処理でアップロードし、アップロード結果を返す。詳細は「[アップロード結果を返すアップロード（S3Accessor）](#アップロード結果を返すアップロードs3accessor)」を参照。 |
+| 文字列のアップロード（結果を返す） | S3Accessor.UploadStringRetOutput(string, string, string, ...ConditionOption) (\*manager.UploadOutput, error) | UploadStringと同じ処理でアップロードし、アップロード結果を返す。詳細は「[アップロード結果を返すアップロード（S3Accessor）](#アップロード結果を返すアップロードs3accessor)」を参照。 |
+| ACL付きの文字列のアップロード（結果を返す） | S3Accessor.UploadStringWithOwnerFullControlRetOutput(string, string, string, ...ConditionOption) (\*manager.UploadOutput, error) | UploadStringWithOwnerFullControlと同じ処理でアップロードし、アップロード結果を返す。詳細は「[アップロード結果を返すアップロード（S3Accessor）](#アップロード結果を返すアップロードs3accessor)」を参照。 |
+| ACL付きの\[\]byte形式のアップロード（結果を返す） | S3Accessor.UploadWithOwnerFullControlRetOutput(string, string, \[\]byte, ...ConditionOption) (\*manager.UploadOutput, error) | UploadWithOwnerFullControlと同じ処理でアップロードし、アップロード結果を返す。詳細は「[アップロード結果を返すアップロード（S3Accessor）](#アップロード結果を返すアップロードs3accessor)」を参照。 |
+
+## 機能実現方式
 
 ### 利用ライブラリ
 
 利用ライブラリを以下に示す。
 
-**利用ライブラリ**
-
 | No | ライブラリ名 | 説明 |
 | --- | --- | --- |
 | 1 | github.com/aws/aws-sdk-go-v2 | AWSのサービスを使用する。 |
-| 2 | github.com/aws/aws-xray-sdk-go | AWS X-Rayを使用する。 |
+| 2 | go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws | AWS SDKの呼び出しをOpenTelemetryで計装する（【[FW_G_BACKEND_27 分散トレーシング](./FW_G_BACKEND_27_分散トレーシング_ソフトウェアフレームワーク機能設計書.md)】の方式）。 |
 | 3 | github.com/cockroachdb/errors | エラーにデバッグ情報やスタック情報を追加する。 |
 
-### コンポーネント
+### コンポーネント構成
 
 #### コンポーネント図
 
@@ -52,6 +153,10 @@ flowchart TB
 
         subgraph OTHERS["本機能以外のソフトウェアフレームワーク機能群"]
             direction TB
+            subgraph TRX["transaction"]
+                direction TB
+                TS3["TransactionalS3Accessor"]:::iface
+            end
             subgraph APC["apconfig"]
                 direction TB
                 AppCfg["appConfigConfig"]:::struct
@@ -66,6 +171,7 @@ flowchart TB
                 MsgSrc["MessageSource"]:::iface
             end
             HTTP["sdkhttpclient"]:::struct
+            TRX ~~~ APC
             APC ~~~ CC
             CC ~~~ LOG
             LOG ~~~ MSG
@@ -78,20 +184,21 @@ flowchart TB
     subgraph OSS["OSS"]
         direction TB
         AWS["github.com/aws/aws-sdk-go-v2"]:::struct
-        XRay["github.com/aws/aws-xray-sdk-go"]:::struct
+        OTELAWS["go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws"]:::struct
         CRErr["github.com/cockroachdb/errors"]:::struct
     end
 
     subgraph LEG["凡例"]
         direction TB
         LStruct["構造体"]:::struct
-        LIface["インターフェイス"]:::iface
+        LIface["インタフェース"]:::iface
     end
 
     Biz --- S3
+    Biz --- TS3
     OTHERS --- S3
     S3 --- AWS
-    S3 --- XRay
+    S3 --- OTELAWS
     S3 --- CRErr
 
     classDef struct fill:#ffffff,stroke:#000000
@@ -99,13 +206,14 @@ flowchart TB
     style S3 fill:#cce5ff,stroke:#000000
     style FW fill:#ffffff,stroke:#000000
     style OTHERS fill:#ffffff,stroke:#000000
+    style TRX fill:#ffffff,stroke:#000000
     style APC fill:#ffffff,stroke:#000000
     style LOG fill:#ffffff,stroke:#000000
     style MSG fill:#ffffff,stroke:#000000
     style BL fill:#ffffff,stroke:#000000
     style OSS fill:#ffffff,stroke:#000000
     style LEG fill:#ffffff,stroke:#000000
-```  
+```
 
 s3（着色部）：本機能
 
@@ -117,39 +225,51 @@ s3（着色部）：本機能
 
 | No | コンポーネント名 | 説明 |
 | --- | --- | --- |
-| 1 | ビジネスロジック | ビジネスロジック。<br>ビジネスロジックの構造体。ビジネスロジックの関数、フィールドを使用するため、ビジネスロジック毎に実装する。 |
+| 1 | ビジネスロジック | 業務の処理を行う構造体。業務ごとに実装する。 |
 | 2 | defaultS3Accessor | オブジェクトストレージアクセスの構造体。 |
-| 3 | S3Accessor | オブジェクトストレージアクセスのインターフェイス。 |
-| 4 | appConfigConfig | リソースや環境設定の設定をする。 |
-| 5 | commoncontext | コンテキストの取得や設定をする。 |
-| 6 | Logger | ロギングのインターフェイス。 |
-| 7 | MessageSource | メッセージ管理のインターフェイス。 |
-| 8 | sdkhttpclient | タイムアウトやリトライ設定を行う。 |
+| 3 | S3Accessor | オブジェクトストレージアクセスのインタフェース。 |
+| 4 | appConfigConfig | リソースや環境の設定を行う。 |
+| 5 | commoncontext | コンテキストの取得や設定を行う。 |
+| 6 | Logger | ロギングのインタフェース。 |
+| 7 | MessageSource | メッセージ管理のインタフェース。 |
+| 8 | sdkhttpclient | AWS SDKの各クライアントが共通で使うHTTPクライアント（【[FW_G_BACKEND_01 オンラインAP実行制御（Amazon API Gateway）](./FW_G_BACKEND_01_オンラインAP実行制御（Amazon%20API%20Gateway）_ソフトウェアフレームワーク機能設計書.md)】を参照）。 |
 | 9 | github.com/aws/aws-sdk-go-v2 | AWSのサービスを使用する。 |
-| 10 | github.com/aws/aws-xray-sdk-go | AWS X-Rayを使用する。 |
+| 10 | go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws | AWS SDKの呼び出しをOpenTelemetryで計装する（【[FW_G_BACKEND_27 分散トレーシング](./FW_G_BACKEND_27_分散トレーシング_ソフトウェアフレームワーク機能設計書.md)】の方式）。 |
 | 11 | github.com/cockroachdb/errors | エラーにデバッグ情報やスタック情報を追加する。 |
+| 12 | TransactionalS3Accessor | 補償トランザクション付きアップロードのインタフェース（transactionパッケージ）。 |
 
 ### 実現方式
+
+本機能の実現方式を以下に示す。
 
 #### 排他制御（更新系の操作）
 
 更新系の関数（Upload系、UploadFile系、UploadFromReader系、Copy、CopyAcrossBuckets）は、省略可能な排他オプションを受け取る。
 
+排他オプションは、s3パッケージの型 `ConditionOption` で指定する。可変長引数（`...ConditionOption`）として受け取り、次の関数で生成する。
+
+| 関数 | 指定する条件 |
+| --- | --- |
+| `s3.WithIfMatch(etag string) ConditionOption` | 既存オブジェクトのETagが一致する場合のみ更新する。 |
+| `s3.WithIfNoneMatch() ConditionOption` | オブジェクトが存在しない場合のみ作成する。 |
+
+`ConditionOption` は、条件を設定する関数の型（`type ConditionOption func(*conditionOptions)`）とする。複数指定した場合は、後に指定したものを優先する。
+
 - 排他オプションを省略した場合は、排他を行わない。後から書き込んだ内容で上書きする（最終書き込み優先）。既存の呼び出しは、従来どおり動作する。
 - 排他オプションは、次のいずれかを指定する。
   - 既存オブジェクトのETagの指定：取得したETagと一致する場合のみ更新する。アップロードでは「If-Match」、コピーではコピー元に対する「x-amz-copy-source-if-match」を用いる。
   - 新規作成のみの指定：オブジェクトが存在しない場合のみ作成する（「If-None-Match」を用いる）。
-- ETagは、GetMetadataで取得する。
-- 条件を満たさない場合（412 Precondition Failed）は、オブジェクトは作成・更新されず、エラーを返却する。本機能は、この状態を判定する関数は提供しない。呼び出し元が必要に応じて、返却されたエラーの内容を確認する。
-- 分割アップロードの場合、条件は最終的なオブジェクトを作成するCompleteMultipartUploadに適用される。
-- 条件付きの操作が同時に競合した場合（409 ConditionalRequestConflict）は、単一のアップロードでは、ETagを再取得してリトライする。分割アップロードでは、CreateMultipartUploadからやり直し、全パートを再アップロードする。
-- コピーは、参考実装では単一のCopyObjectで行うため、コピーできるのは5GB以下のオブジェクトに限られる。
-- 排他でエラーが発生した場合、S3上のファイルは更新が反映されていない状態となる。呼び出し元の処理で、どのような処理を行うかを検討すること。
-- ディレクトリ単位のS3操作は、ETagの比較による作業遅延が大きくなるため、排他オプションの対象外とする。ディレクトリのコピーやアップロードを実装する場合は、重複アップロードが発生しない仕組みを、運用対処または業務仕様として別途検討すること。
+- ETagはGetMetadataで取得する。
+- 条件を満たさない場合（412 Precondition Failed）は、オブジェクトは作成・更新されず、エラーを返す。本機能は、この状態を判定する関数を提供しない。呼び出し元が必要に応じて、返されたエラーの内容を確認する。
+- マルチパートアップロードの場合、条件は最終的なオブジェクトを作成するCompleteMultipartUploadに適用される。
+- 条件付きの操作が同時に競合した場合（409 ConditionalRequestConflict）、単一のアップロードでは、呼び出し元がETagを再取得してリトライする。マルチパートアップロードでは、CreateMultipartUploadからやり直し、全パートを再アップロードする。
+- コピーは、本機能では単一のCopyObjectで行うため、コピーできるのは5GB以下のオブジェクトに限られる。
+- 排他でエラーが発生した場合、S3上のファイルには更新が反映されていない。呼び出し元の処理で、どのような処理を行うかを検討すること。
+- フォルダ単位のS3操作は、ETagの比較による作業遅延が大きくなるため、排他オプションの対象外とする。フォルダのコピーやアップロードを実装する場合は、重複アップロードが発生しない仕組みを、運用対処または業務仕様として別途検討すること。
 
 #### フォルダの指定
 
-フォルダを指定する引数（CopyFolder、DeleteFolderなど）は、末尾のスラッシュの有無にかかわらず、フレームワーク側で末尾にスラッシュを付与して扱う。業務開発者は、末尾のスラッシュを意識して指定する必要はない。
+フォルダを指定する引数（CopyFolder、DeleteFolderなど）は、末尾のスラッシュの有無にかかわらず、ソフトウェアフレームワーク側で末尾にスラッシュを付与して扱う。業務開発者は、末尾のスラッシュを意識して指定する必要はない。
 
 バケット直下を指定する場合は、空文字（""）を指定する。
 
@@ -157,207 +277,22 @@ s3（着色部）：本機能
 
 本機能で利用するS3クライアントは、生成後にリージョンを変更できない。また、本機能はDIにより単一のインスタンスを利用するため、標準利用のリージョン以外へのアクセスは提供できない。
 
-標準利用のリージョン以外へのアクセスが必要な場合は、AP基盤へ相談すること。
+標準利用のリージョン以外へのアクセスが必要な場合は、AP基盤グループへ相談すること。
 
 #### ファイルの削除（クリーンアップ）の責務
 
-- 本機能は、ファイルを自動で削除しない。不要になったファイルの削除は、ビジネスロジックにてDelete、DeleteFolder、DeleteAllVersionsなどのAPIを呼び出して行う。
-- どのファイルを・いつ削除するか（保持期間）は業務の要件に従い、システムに合致する値を業務開発者が設定する。保持期間を過ぎたファイルを定期的に削除する処理（バッチ処理など）は、ビジネスロジックにて実装する。
+- 本機能はファイルを自動で削除しない。不要になったファイルは、ビジネスロジックでDelete、DeleteFolder、DeleteAllVersionsなどのAPIを呼び出して削除する。
+- どのファイルをいつ削除するか（保持期間）は、業務の要件に従い、システムに合致する値を業務開発者が設定する。保持期間を過ぎたファイルを定期的に削除する処理（バッチ処理など）は、ビジネスロジックで実装する。
 - バージョニングが有効なバケットでは、Deleteは最新バージョンを削除マーカーとして設定する論理削除であり、過去バージョンは残る。過去バージョンも含めて削除する場合は、DeleteAllVersionsまたはDeleteByVersionIdを使用する。過去バージョンを削除しないと、保管料金が継続して発生する。
-- 削除されなかったファイルが蓄積されて費用が増えることを防ぐため、保持期間を超えたオブジェクトや過去バージョンを削除するライフサイクルポリシーを、システム基盤側でS3バケットに設定すること（[システム基盤とのインタフェース](#システム基盤とのインタフェース)を参照）。
+- 削除されなかったファイルが蓄積されて費用が増えることを防ぐため、保持期間を超えたオブジェクトや過去バージョンを削除するライフサイクルポリシーを、システム基盤側でS3バケットに設定すること（「[システム基盤とのインタフェース](#システム基盤とのインタフェース)」を参照）。
 
-## 機能詳細
+#### 補償トランザクションによるデータの削除
 
-### API仕様
+補償トランザクション付きのアップロードは、エラー時に補償トランザクションで、アップロードしたデータを削除する。補償トランザクション用のアップロードはバージョン情報を用い、アップロードしたバージョンのデータを削除する。そのため、バージョニングが有効なバケットでのみ利用できる。
 
-| No | 関数名 | 関数説明 | 引数/戻値 | 型 | 論理項目名 | 備考 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Copy | 同一S3バケット上でファイルをコピーする。 | 引数 | string | バケット名 | - |
-| 1 | Copy | 同一S3バケット上でファイルをコピーする。 | 引数 | string | S3上でのコピー元ファイルパス | - |
-| 1 | Copy | 同一S3バケット上でファイルをコピーする。 | 引数 | string | S3上でのコピー先ファイルパス | - |
-| 1 | Copy | 同一S3バケット上でファイルをコピーする。 | 戻値 | error | エラーオブジェクト | 既にコピー先にファイルが存在する場合は上書きする。 |
-| 2 | CopyAcrossBuckets | バケットをまたいでファイルをコピーする。 | 引数 | string | コピー元バケット名 | - |
-| 2 | CopyAcrossBuckets | バケットをまたいでファイルをコピーする。 | 引数 | string | S3上でのコピー元ファイルパス | - |
-| 2 | CopyAcrossBuckets | バケットをまたいでファイルをコピーする。 | 引数 | string | コピー先バケット名 | - |
-| 2 | CopyAcrossBuckets | バケットをまたいでファイルをコピーする。 | 引数 | string | S3上でのコピー先ファイルパス | - |
-| 2 | CopyAcrossBuckets | バケットをまたいでファイルをコピーする。 | 戻値 | error | エラーオブジェクト | 既にコピー先にファイルが存在する場合は上書きする。 |
-| 3 | CopyFolder | 同一S3バケット上でフォルダをコピーする。 | 引数 | string | バケット名 | - |
-| 3 | CopyFolder | 同一S3バケット上でフォルダをコピーする。 | 引数 | string | コピーしたいフォルダのパス | バケット直下の場合：""。 |
-| 3 | CopyFolder | 同一S3バケット上でフォルダをコピーする。 | 引数 | string | コピー先パス | バケット直下の場合：""。 |
-| 3 | CopyFolder | 同一S3バケット上でフォルダをコピーする。 | 引数 | bool | 直下全てのファイルとフォルダをコピーするかどうか | ・true：直下すべてのファイルとフォルダをコピーする。<br>・false：直下のファイルのみコピーする。 |
-| 3 | CopyFolder | 同一S3バケット上でフォルダをコピーする。 | 戻値 | error | エラーオブジェクト | ・既にコピー先にファイルが存在する場合は上書きする。<br>・コピー途中でエラーが発生した場合、エラーが発生した時点で処理が終了するため、一部コピーがされたファイルが残る可能性がある。 |
-| 4 | CopyFolderAcrossBuckets | バケットをまたいでフォルダをコピーする。 | 引数 | string | コピー元バケット名 | - |
-| 4 | CopyFolderAcrossBuckets | バケットをまたいでフォルダをコピーする。 | 引数 | string | コピーしたいフォルダのパス | - |
-| 4 | CopyFolderAcrossBuckets | バケットをまたいでフォルダをコピーする。 | 引数 | string | コピー先バケット名 | - |
-| 4 | CopyFolderAcrossBuckets | バケットをまたいでフォルダをコピーする。 | 引数 | string | コピー先パス | - |
-| 4 | CopyFolderAcrossBuckets | バケットをまたいでフォルダをコピーする。 | 引数 | bool | 直下全てのファイルとフォルダをコピーするかどうか。 | ・true：直下すべてのファイルとフォルダをコピーする。<br>・false：直下のファイルのみコピーする。 |
-| 4 | CopyFolderAcrossBuckets | バケットをまたいでフォルダをコピーする。 | 戻値 | error | エラーオブジェクト | ・既にコピー先にファイルが存在する場合は上書きする。<br>・コピー途中でエラーが発生した場合、エラーが発生した時点で処理が終了するため、一部コピーがされたファイルが残る可能性がある。 |
-| 5 | Delete | S3バケット上のファイルを削除する。本関数は、バージョニングが有効なバケットでは最新バージョンを削除マーカーとして設定する論理削除となる。 | 引数 | string | バケット名 | - |
-| 5 | Delete | S3バケット上のファイルを削除する。本関数は、バージョニングが有効なバケットでは最新バージョンを削除マーカーとして設定する論理削除となる。 | 引数 | string | 削除したいファイルのファイルパス | - |
-| 5 | Delete | S3バケット上のファイルを削除する。本関数は、バージョニングが有効なバケットでは最新バージョンを削除マーカーとして設定する論理削除となる。 | 戻値 | error | エラーオブジェクト | - |
-| 6 | DeleteAllVersions | S3バケット上のファイルを過去バージョン含めて全て削除する。本関数で削除した後は、バージョニングが有効なバケットであっても削除したファイルの過去バージョンを復元することはできない。 | 引数 | string | バケット名 | - |
-| 6 | DeleteAllVersions | S3バケット上のファイルを過去バージョン含めて全て削除する。本関数で削除した後は、バージョニングが有効なバケットであっても削除したファイルの過去バージョンを復元することはできない。 | 引数 | string | 削除したいファイルのファイルパス | - |
-| 6 | DeleteAllVersions | S3バケット上のファイルを過去バージョン含めて全て削除する。本関数で削除した後は、バージョニングが有効なバケットであっても削除したファイルの過去バージョンを復元することはできない。 | 戻値 | error | エラーオブジェクト | ・指定されたオブジェクトが存在しない場合、エラーを返却する。<br>・削除途中でエラーが発生した場合、エラーが発生した時点で処理を終了しエラーを返却するため、一部削除されないバージョンが残る可能性がある。 |
-| 7 | DeleteByVersionId | S3バケット上の指定されたバージョン情報を持つファイルを削除する。 | 引数 | string | バケット名 | - |
-| 7 | DeleteByVersionId | S3バケット上の指定されたバージョン情報を持つファイルを削除する。 | 引数 | string | 削除したいファイルのファイルパス | - |
-| 7 | DeleteByVersionId | S3バケット上の指定されたバージョン情報を持つファイルを削除する。 | 引数 | string | 削除したいファイルのバージョン情報 | - |
-| 7 | DeleteByVersionId | S3バケット上の指定されたバージョン情報を持つファイルを削除する。 | 戻値 | error | エラーオブジェクト | - |
-| 8 | DeleteFolder | S3バケット上のフォルダに含まれる全てのファイルおよびフォルダ、またはそのフォルダ直下のファイルのみを削除する。 | 引数 | string | バケット名 | - |
-| 8 | DeleteFolder | S3バケット上のフォルダに含まれる全てのファイルおよびフォルダ、またはそのフォルダ直下のファイルのみを削除する。 | 引数 | string | 削除したいフォルダのパス | 直下の場合：""。 |
-| 8 | DeleteFolder | S3バケット上のフォルダに含まれる全てのファイルおよびフォルダ、またはそのフォルダ直下のファイルのみを削除する。 | 引数 | bool | 直下すべてのファイルとフォルダを削除するかどうか | ・true：直下すべてのファイルとフォルダを削除する。<br>・false：直下のファイルのみ削除する。 |
-| 8 | DeleteFolder | S3バケット上のフォルダに含まれる全てのファイルおよびフォルダ、またはそのフォルダ直下のファイルのみを削除する。 | 戻値 | error | エラーオブジェクト | 削除途中でエラーが発生した場合、エラーが発生した時点で処理が終了するため、一部削除されないファイルが残る可能性がある。 |
-| 9 | Download | 指定されたS3バケットから\[\]byte形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | バケット名 | - |
-| 9 | Download | 指定されたS3バケットから\[\]byte形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | ダウンロードしたいファイルのパス | - |
-| 9 | Download | 指定されたS3バケットから\[\]byte形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 戻値 | \[\]byte | コンテント | ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 |
-| 9 | Download | 指定されたS3バケットから\[\]byte形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 10 | DownloadAllVersionsToDirectory | 指定されたファイルについて、全てのバージョンをダウンロードし、指定されたディレクトリに保存する。<br>※出力ファイル名はダウンロード対象ファイル名に最終変更日時を付与したものとなる。また、最終変更日時が複数バージョンで重複する場合は、末尾に連番を付与する。 | 引数 | string | バケット名 | - |
-| 10 | DownloadAllVersionsToDirectory | 指定されたファイルについて、全てのバージョンをダウンロードし、指定されたディレクトリに保存する。<br>※出力ファイル名はダウンロード対象ファイル名に最終変更日時を付与したものとなる。また、最終変更日時が複数バージョンで重複する場合は、末尾に連番を付与する。 | 引数 | string | ダウンロードしたいファイルのパス | - |
-| 10 | DownloadAllVersionsToDirectory | 指定されたファイルについて、全てのバージョンをダウンロードし、指定されたディレクトリに保存する。<br>※出力ファイル名はダウンロード対象ファイル名に最終変更日時を付与したものとなる。また、最終変更日時が複数バージョンで重複する場合は、末尾に連番を付与する。 | 引数 | string | 保存先のディレクトリパス | - |
-| 10 | DownloadAllVersionsToDirectory | 指定されたファイルについて、全てのバージョンをダウンロードし、指定されたディレクトリに保存する。<br>※出力ファイル名はダウンロード対象ファイル名に最終変更日時を付与したものとなる。また、最終変更日時が複数バージョンで重複する場合は、末尾に連番を付与する。 | 戻値 | \[\]DownloadAllVersionsToDirectoryOutput | ダウンロードしたファイル情報のスライス | 保存先ディレクトリおよびファイルは、呼び出し元で使用後削除すること。本関数内での削除は行わない。 |
-| 10 | DownloadAllVersionsToDirectory | 指定されたファイルについて、全てのバージョンをダウンロードし、指定されたディレクトリに保存する。<br>※出力ファイル名はダウンロード対象ファイル名に最終変更日時を付与したものとなる。また、最終変更日時が複数バージョンで重複する場合は、末尾に連番を付与する。 | 戻値 | error | エラーオブジェクト | - |
-| 11 | DownloadAsReader | S3上のファイルをReadCloser形式でダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | バケット名 | - |
-| 11 | DownloadAsReader | S3上のファイルをReadCloser形式でダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | ダウンロードしたいファイルのパス | - |
-| 11 | DownloadAsReader | S3上のファイルをReadCloser形式でダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 戻値 | io.ReadCloser | コンテントのReadCloser | 返却したリーダーは利用終了後にクローズ処理を行うこと。 |
-| 11 | DownloadAsReader | S3上のファイルをReadCloser形式でダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 12 | DownloadAsString | 指定されたS3バケットからstring形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 引数 | string | バケット名 | - |
-| 12 | DownloadAsString | 指定されたS3バケットからstring形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 引数 | string | ダウンロードしたいファイルのパス | - |
-| 12 | DownloadAsString | 指定されたS3バケットからstring形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 戻値 | string | コンテント | - |
-| 12 | DownloadAsString | 指定されたS3バケットからstring形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 戻値 | error | エラーオブジェクト | - |
-| 13 | DownloadToFile | 指定されたS3バケットからファイル形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | バケット名 | - |
-| 13 | DownloadToFile | 指定されたS3バケットからファイル形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | ダウンロードしたいファイルのパス | - |
-| 13 | DownloadToFile | 指定されたS3バケットからファイル形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | 保存先のファイルパス | ディレクトリ名ではなく、ファイル名を指定する。 |
-| 13 | DownloadToFile | 指定されたS3バケットからファイル形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 14 | DownloadToWriter | 指定されたS3バケットから渡されたWriterにデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | バケット名 | - |
-| 14 | DownloadToWriter | 指定されたS3バケットから渡されたWriterにデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | string | ダウンロードしたいファイルのパス | - |
-| 14 | DownloadToWriter | 指定されたS3バケットから渡されたWriterにデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 引数 | io.WriterAt | ダウンロード先のWriter | - |
-| 14 | DownloadToWriter | 指定されたS3バケットから渡されたWriterにデータをダウンロードする。一定サイズ（デフォルト5MiB）を越える場合は透過的にマルチパートダウンロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 15 | Exists | S3上に指定されたオブジェクトが存在するかチェックする。 | 引数 | string | バケット名 | - |
-| 15 | Exists | S3上に指定されたオブジェクトが存在するかチェックする。 | 引数 | string | 存在チェックしたいオブジェクトのパス | - |
-| 15 | Exists | S3上に指定されたオブジェクトが存在するかチェックする。 | 戻値 | bool | 存在チェックしたオブジェクトの結果 | 存在する場合はtrue、しない場合またはエラーが発生した場合はfalse。 |
-| 15 | Exists | S3上に指定されたオブジェクトが存在するかチェックする。 | 戻値 | error | エラーオブジェクト | - |
-| 16 | GetMetadata | 指定されたオブジェクトのメタデータを取得する。 | 引数 | string | バケット名 | - |
-| 16 | GetMetadata | 指定されたオブジェクトのメタデータを取得する。 | 引数 | string | メタデータを取得したいオブジェクトのパス | - |
-| 16 | GetMetadata | 指定されたオブジェクトのメタデータを取得する。 | 戻値 | \*s3.HeadObjectOutput | メタデータ取得結果 | - |
-| 16 | GetMetadata | 指定されたオブジェクトのメタデータを取得する。 | 戻値 | error | エラーオブジェクト | - |
-| 17 | GetSize | 指定されたS3上のオブジェクトのサイズを取得する。 | 引数 | string | バケット名 | - |
-| 17 | GetSize | 指定されたS3上のオブジェクトのサイズを取得する。 | 引数 | string | ファイルサイズを取得したいオブジェクトのパス | - |
-| 17 | GetSize | 指定されたS3上のオブジェクトのサイズを取得する。 | 戻値 | int64 | ファイルサイズ（Byte） | - |
-| 17 | GetSize | 指定されたS3上のオブジェクトのサイズを取得する。 | 戻値 | error | エラーオブジェクト | - |
-| 18 | List | 指定されたprefixに合致するオブジェクトのリストを\[\]types.Object形式で取得する。 | 引数 | string | バケット名 | - |
-| 18 | List | 指定されたprefixに合致するオブジェクトのリストを\[\]types.Object形式で取得する。 | 引数 | string | 取得対象の条件となるオブジェクトキーのprefix | 条件なし（バケット内全て）とする場合、空文字（""）とすること。 |
-| 18 | List | 指定されたprefixに合致するオブジェクトのリストを\[\]types.Object形式で取得する。 | 戻り値 | \[\]types.Object | ファイル一覧取得結果のスライス | - |
-| 18 | List | 指定されたprefixに合致するオブジェクトのリストを\[\]types.Object形式で取得する。 | 戻値 | error | エラーオブジェクト | - |
-| 19 | ListKeys | 指定されたprefixに合致するオブジェクトのリストを\[\]string形式で取得する。 | 引数 | string | バケット名 | - |
-| 19 | ListKeys | 指定されたprefixに合致するオブジェクトのリストを\[\]string形式で取得する。 | 引数 | string | 取得対象の条件となるオブジェクトキーのprefix | 条件なし（バケット内全て）とする場合、空文字（""）とすること。 |
-| 19 | ListKeys | 指定されたprefixに合致するオブジェクトのリストを\[\]string形式で取得する。 | 戻値 | \[\]string | ファイル名のリスト | - |
-| 19 | ListKeys | 指定されたprefixに合致するオブジェクトのリストを\[\]string形式で取得する。 | 戻値 | error | エラーオブジェクト | - |
-| 20 | ReadAt | S3から指定したバイト範囲で対象を取得する。この関数ではマルチパートダウンロードを行わない。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 引数 | string | バケット名 | - |
-| 20 | ReadAt | S3から指定したバイト範囲で対象を取得する。この関数ではマルチパートダウンロードを行わない。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 引数 | string | ダウンロードしたいファイルのパス | - |
-| 20 | ReadAt | S3から指定したバイト範囲で対象を取得する。この関数ではマルチパートダウンロードを行わない。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 引数 | \[\]byte | 読み込みたい領域分を確保したbyteスライス | - |
-| 20 | ReadAt | S3から指定したバイト範囲で対象を取得する。この関数ではマルチパートダウンロードを行わない。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 引数 | int64 | オフセット | - |
-| 20 | ReadAt | S3から指定したバイト範囲で対象を取得する。この関数ではマルチパートダウンロードを行わない。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 戻値 | int | 取得したバイト数 | - |
-| 20 | ReadAt | S3から指定したバイト範囲で対象を取得する。この関数ではマルチパートダウンロードを行わない。<br>※ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルに対しては推奨されない。 | 戻値 | error | エラーオブジェクト | ・offsetが対象bodyのサイズより大きい場合：InvalidRangeエラーを返却する。<br>・offsetのサイズが負数の場合、引数チェックエラーを返却する。<br>・offsetから開始してpに確保されている領域分だけデータをダウンロードするが、その際にファイルの終端を超過した場合（ファイルの終端を超過するダウンロード要求）はunexpected EOFエラーを返却する。 |
-| 21<br><a id="api_Upload"></a> | Upload | 指定されたS3バケットのパスに\[\]byte形式でデータをアップロードする。処理データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | バケット名 | - |
-| 21<br><a id="api_Upload"></a> | Upload | 指定されたS3バケットのパスに\[\]byte形式でデータをアップロードする。処理データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 21<br><a id="api_Upload"></a> | Upload | 指定されたS3バケットのパスに\[\]byte形式でデータをアップロードする。処理データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | \[\]byte | コンテント | - |
-| 21<br><a id="api_Upload"></a> | Upload | 指定されたS3バケットのパスに\[\]byte形式でデータをアップロードする。処理データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 22 | UploadRetOutput | API仕様は[Upload](#api_Upload)を参照。本関数は補償トランザクション用の関数である[UploadCompensatingTransaction](#api_UploadCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | バケット名 | - |
-| 22 | UploadRetOutput | API仕様は[Upload](#api_Upload)を参照。本関数は補償トランザクション用の関数である[UploadCompensatingTransaction](#api_UploadCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 22 | UploadRetOutput | API仕様は[Upload](#api_Upload)を参照。本関数は補償トランザクション用の関数である[UploadCompensatingTransaction](#api_UploadCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | \[\]byte | コンテント | - |
-| 22 | UploadRetOutput | API仕様は[Upload](#api_Upload)を参照。本関数は補償トランザクション用の関数である[UploadCompensatingTransaction](#api_UploadCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | \*manager.UploadOutput | アップロード結果 | - |
-| 22 | UploadRetOutput | API仕様は[Upload](#api_Upload)を参照。本関数は補償トランザクション用の関数である[UploadCompensatingTransaction](#api_UploadCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | error | エラーオブジェクト | - |
-| 23<br><a id="api_UploadCompensatingTransaction"></a> | UploadCompensatingTransaction | API仕様は[Upload](#api_Upload)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | バケット名 | - |
-| 23<br><a id="api_UploadCompensatingTransaction"></a> | UploadCompensatingTransaction | API仕様は[Upload](#api_Upload)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 23<br><a id="api_UploadCompensatingTransaction"></a> | UploadCompensatingTransaction | API仕様は[Upload](#api_Upload)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | \[\]byte | コンテント | - |
-| 23<br><a id="api_UploadCompensatingTransaction"></a> | UploadCompensatingTransaction | API仕様は[Upload](#api_Upload)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 戻値 | error | エラーオブジェクト | - |
-| 24<br><a id="api_UploadFile"></a> | UploadFile | 指定されたS3バケットのパスにファイルをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | バケット名 | - |
-| 24<br><a id="api_UploadFile"></a> | UploadFile | 指定されたS3バケットのパスにファイルをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | ファイル名を含めたアップロード先のパス | - |
-| 24<br><a id="api_UploadFile"></a> | UploadFile | 指定されたS3バケットのパスにファイルをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | アップロードしたいファイルのパス | - |
-| 24<br><a id="api_UploadFile"></a> | UploadFile | 指定されたS3バケットのパスにファイルをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 25 | UploadFileRetOutput | API仕様は[UploadFile](#api_UploadFile)を参照。本関数は補償トランザクション用の関数である[UploadFileCompensatingTransaction](#api_UploadFileCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | バケット名 | - |
-| 25 | UploadFileRetOutput | API仕様は[UploadFile](#api_UploadFile)を参照。本関数は補償トランザクション用の関数である[UploadFileCompensatingTransaction](#api_UploadFileCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 25 | UploadFileRetOutput | API仕様は[UploadFile](#api_UploadFile)を参照。本関数は補償トランザクション用の関数である[UploadFileCompensatingTransaction](#api_UploadFileCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | \[\]byte | コンテント | - |
-| 25 | UploadFileRetOutput | API仕様は[UploadFile](#api_UploadFile)を参照。本関数は補償トランザクション用の関数である[UploadFileCompensatingTransaction](#api_UploadFileCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | \*manager.UploadOutput | アップロード結果 | - |
-| 25 | UploadFileRetOutput | API仕様は[UploadFile](#api_UploadFile)を参照。本関数は補償トランザクション用の関数である[UploadFileCompensatingTransaction](#api_UploadFileCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | error | エラーオブジェクト | - |
-| 26<br><a id="api_UploadFileCompensatingTransaction"></a> | UploadFileCompensatingTransaction | API仕様は[UploadFile](#api_UploadFile)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | バケット名 | - |
-| 26<br><a id="api_UploadFileCompensatingTransaction"></a> | UploadFileCompensatingTransaction | API仕様は[UploadFile](#api_UploadFile)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 26<br><a id="api_UploadFileCompensatingTransaction"></a> | UploadFileCompensatingTransaction | API仕様は[UploadFile](#api_UploadFile)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | \[\]byte | コンテント | - |
-| 26<br><a id="api_UploadFileCompensatingTransaction"></a> | UploadFileCompensatingTransaction | API仕様は[UploadFile](#api_UploadFile)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 戻値 | error | エラーオブジェクト | - |
-| 27<br><a id="api_UploadFromReader"></a> | UploadFromReader | 指定されたReaderの内容をS3へアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。<br>※引数のReaderは呼び出し元でクローズする必要がある。 | 引数 | string | バケット名 | - |
-| 27<br><a id="api_UploadFromReader"></a> | UploadFromReader | 指定されたReaderの内容をS3へアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。<br>※引数のReaderは呼び出し元でクローズする必要がある。 | 引数 | string | ファイル名を含めたアップロード先のパス | - |
-| 27<br><a id="api_UploadFromReader"></a> | UploadFromReader | 指定されたReaderの内容をS3へアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。<br>※引数のReaderは呼び出し元でクローズする必要がある。 | 引数 | io.Reader | アップロードしたいデータが含まれるReader | - |
-| 27<br><a id="api_UploadFromReader"></a> | UploadFromReader | 指定されたReaderの内容をS3へアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。<br>※引数のReaderは呼び出し元でクローズする必要がある。 | 戻値 | error | エラーオブジェクト | - |
-| 28 | UploadFromReaderRetOutput | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。本関数は補償トランザクション用の関数である[UploadFromReaderCompensatingTransaction](#api_UploadFromReaderCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | バケット名 | - |
-| 28 | UploadFromReaderRetOutput | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。本関数は補償トランザクション用の関数である[UploadFromReaderCompensatingTransaction](#api_UploadFromReaderCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 28 | UploadFromReaderRetOutput | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。本関数は補償トランザクション用の関数である[UploadFromReaderCompensatingTransaction](#api_UploadFromReaderCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | \[\]byte | コンテント | - |
-| 28 | UploadFromReaderRetOutput | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。本関数は補償トランザクション用の関数である[UploadFromReaderCompensatingTransaction](#api_UploadFromReaderCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | \*manager.UploadOutput | アップロード結果 | - |
-| 28 | UploadFromReaderRetOutput | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。本関数は補償トランザクション用の関数である[UploadFromReaderCompensatingTransaction](#api_UploadFromReaderCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | error | エラーオブジェクト | - |
-| 29<br><a id="api_UploadFromReaderCompensatingTransaction"></a> | UploadFromReader<br>CompensatingTransaction | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | バケット名 | - |
-| 29<br><a id="api_UploadFromReaderCompensatingTransaction"></a> | UploadFromReader<br>CompensatingTransaction | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 29<br><a id="api_UploadFromReaderCompensatingTransaction"></a> | UploadFromReader<br>CompensatingTransaction | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | \[\]byte | コンテント | - |
-| 29<br><a id="api_UploadFromReaderCompensatingTransaction"></a> | UploadFromReader<br>CompensatingTransaction | API仕様は[UploadFromReader](#api_UploadFromReader)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 戻値 | error | エラーオブジェクト | - |
-| 30<br><a id="api_UploadString"></a> | UploadString | 指定されたS3バケットのパスに文字列データをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | バケット名 | - |
-| 30<br><a id="api_UploadString"></a> | UploadString | 指定されたS3バケットのパスに文字列データをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | ファイル名を含めたアップロード先のパス | - |
-| 30<br><a id="api_UploadString"></a> | UploadString | 指定されたS3バケットのパスに文字列データをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | コンテント | - |
-| 30<br><a id="api_UploadString"></a> | UploadString | 指定されたS3バケットのパスに文字列データをアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 31 | UploadStringRetOutput | API仕様は[UploadString](#api_UploadString)を参照。本関数は補償トランザクション用の関数である[UploadStringCompensatingTransaction](#api_UploadStringCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | バケット名 | - |
-| 31 | UploadStringRetOutput | API仕様は[UploadString](#api_UploadString)を参照。本関数は補償トランザクション用の関数である[UploadStringCompensatingTransaction](#api_UploadStringCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 31 | UploadStringRetOutput | API仕様は[UploadString](#api_UploadString)を参照。本関数は補償トランザクション用の関数である[UploadStringCompensatingTransaction](#api_UploadStringCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | \[\]byte | コンテント | - |
-| 31 | UploadStringRetOutput | API仕様は[UploadString](#api_UploadString)を参照。本関数は補償トランザクション用の関数である[UploadStringCompensatingTransaction](#api_UploadStringCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | \*manager.UploadOutput | アップロード結果 | - |
-| 31 | UploadStringRetOutput | API仕様は[UploadString](#api_UploadString)を参照。本関数は補償トランザクション用の関数である[UploadStringCompensatingTransaction](#api_UploadStringCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | error | エラーオブジェクト | - |
-| 32<br><a id="api_UploadStringCompensatingTransaction"></a> | UploadString<br>CompensatingTransaction | API仕様は[UploadString](#api_UploadString)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | バケット名 | - |
-| 32<br><a id="api_UploadStringCompensatingTransaction"></a> | UploadString<br>CompensatingTransaction | API仕様は[UploadString](#api_UploadString)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 32<br><a id="api_UploadStringCompensatingTransaction"></a> | UploadString<br>CompensatingTransaction | API仕様は[UploadString](#api_UploadString)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | \[\]byte | コンテント | - |
-| 32<br><a id="api_UploadStringCompensatingTransaction"></a> | UploadString<br>CompensatingTransaction | API仕様は[UploadString](#api_UploadString)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 戻値 | error | エラーオブジェクト | - |
-| 33<br><a id="api_UploadStringWithOwnerFullControl"></a> | UploadStringWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットにstring形式でアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | バケット名 | - |
-| 33<br><a id="api_UploadStringWithOwnerFullControl"></a> | UploadStringWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットにstring形式でアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | ファイル名を含めたアップロード先のパス | - |
-| 33<br><a id="api_UploadStringWithOwnerFullControl"></a> | UploadStringWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットにstring形式でアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 引数 | string | コンテント | - |
-| 33<br><a id="api_UploadStringWithOwnerFullControl"></a> | UploadStringWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットにstring形式でアップロードする。データサイズが5MB以上の場合は自動的にマルチパートアップロードを行う。 | 戻値 | error | エラーオブジェクト | - |
-| 34 | UploadStringWithOwnerFullControl<br>RetOutput | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadStringWithOwnerFullControlCompensatingTransaction](#api_UploadStringWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | バケット名 | - |
-| 34 | UploadStringWithOwnerFullControl<br>RetOutput | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadStringWithOwnerFullControlCompensatingTransaction](#api_UploadStringWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 34 | UploadStringWithOwnerFullControl<br>RetOutput | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadStringWithOwnerFullControlCompensatingTransaction](#api_UploadStringWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | \[\]byte | コンテント | - |
-| 34 | UploadStringWithOwnerFullControl<br>RetOutput | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadStringWithOwnerFullControlCompensatingTransaction](#api_UploadStringWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | \*manager.UploadOutput | アップロード結果 | - |
-| 34 | UploadStringWithOwnerFullControl<br>RetOutput | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadStringWithOwnerFullControlCompensatingTransaction](#api_UploadStringWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | error | エラーオブジェクト | - |
-| 35<br><a id="api_UploadStringWithOwnerFullControlCompensatingTransaction"></a> | UploadStringWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | バケット名 | - |
-| 35<br><a id="api_UploadStringWithOwnerFullControlCompensatingTransaction"></a> | UploadStringWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 35<br><a id="api_UploadStringWithOwnerFullControlCompensatingTransaction"></a> | UploadStringWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | \[\]byte | コンテント | - |
-| 35<br><a id="api_UploadStringWithOwnerFullControlCompensatingTransaction"></a> | UploadStringWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadStringWithOwnerFullControl](#api_UploadStringWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 戻値 | error | エラーオブジェクト | - |
-| 36<br><a id="api_UploadWithOwnerFullControl"></a> | UploadWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 引数 | string | バケット名 | - |
-| 36<br><a id="api_UploadWithOwnerFullControl"></a> | UploadWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 引数 | string | ファイル名を含めたアップロード先のパス | - |
-| 36<br><a id="api_UploadWithOwnerFullControl"></a> | UploadWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 引数 | \[\]byte | コンテント | - |
-| 36<br><a id="api_UploadWithOwnerFullControl"></a> | UploadWithOwnerFullControl | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 戻値 | error | エラーオブジェクト | - |
-| 37 | UploadWithOwnerFullControl<br>RetOutput | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadWithOwnerFullControlCompensatingTransaction](#api_UploadWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | バケット名 | - |
-| 37 | UploadWithOwnerFullControl<br>RetOutput | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadWithOwnerFullControlCompensatingTransaction](#api_UploadWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 37 | UploadWithOwnerFullControl<br>RetOutput | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadWithOwnerFullControlCompensatingTransaction](#api_UploadWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 引数 | \[\]byte | コンテント | - |
-| 37 | UploadWithOwnerFullControl<br>RetOutput | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadWithOwnerFullControlCompensatingTransaction](#api_UploadWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | \*manager.UploadOutput | アップロード結果 | - |
-| 37 | UploadWithOwnerFullControl<br>RetOutput | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。本関数は補償トランザクション用の関数である[UploadWithOwnerFullControlCompensatingTransaction](#api_UploadWithOwnerFullControlCompensatingTransaction)から呼び出されることを想定しているため、業務APIからの呼び出しは推奨されない。 | 戻値 | error | エラーオブジェクト | - |
-| 38<br><a id="api_UploadWithOwnerFullControlCompensatingTransaction"></a> | UploadWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | バケット名 | - |
-| 38<br><a id="api_UploadWithOwnerFullControlCompensatingTransaction"></a> | UploadWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 38<br><a id="api_UploadWithOwnerFullControlCompensatingTransaction"></a> | UploadWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 引数 | \[\]byte | コンテント | - |
-| 38<br><a id="api_UploadWithOwnerFullControlCompensatingTransaction"></a> | UploadWithOwnerFullControl<br>CompensatingTransaction | API仕様は[UploadWithOwnerFullControl](#api_UploadWithOwnerFullControl)を参照。エラー時に補償トランザクションによりアップロードしたデータを削除する。 | 戻値 | error | エラーオブジェクト | - |
-| 39 | UploadWithOwnerFullControlRetOutput | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 引数 | string | バケット名 | - |
-| 39 | UploadWithOwnerFullControlRetOutput | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 引数 | string | アップロードファイル名を含むアップロード先のパス | - |
-| 39 | UploadWithOwnerFullControlRetOutput | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 引数 | \[\]byte | コンテント | - |
-| 39 | UploadWithOwnerFullControlRetOutput | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 戻値 | \*manager.UploadOutput | アップロード結果 | - |
-| 39 | UploadWithOwnerFullControlRetOutput | 「FULL_CONTROL」のACLオプション付きで指定されたS3バケットに\[\]byte形式でアップロードする。 | 戻値 | error | エラーオブジェクト | - |
+補償トランザクション付きのアップロードには、transaction.TransactionalS3Accessorを利用する（【[FW_G_BACKEND_08 トランザクション管理](./FW_G_BACKEND_08_トランザクション管理_ソフトウェアフレームワーク機能設計書.md)】を参照）。
 
-### プロパティ
-
-本機能で使用するプロパティを以下に示す。
-
-| No | キー（論理名） | キー（物理名） | 概要 | デフォルト値 |
-| --- | --- | --- | --- | --- |
-| 1 | ローカルエンドポイントURL | Y00_S3_LOCAL_ENDPOINT | ローカルで使用するS3のエンドポイントURL（例：AWS Emulatorの `https://127.0.0.1:9297`）。設定されている場合はローカル実行とみなし、接続先、パススタイルでのアクセス、認証情報、CA証明書、リージョンをローカル用に設定する。 | - |
-| 2 | ローカル認証情報ファイルパス | Y00_S3_LOCAL_CREDENTIALS_FILE | ローカル実行時に認証情報を読み込むファイルのパス（AWS Emulatorが起動時に生成する `emulator_credentials`）。ローカルエンドポイントURLが設定されている場合のみ使用される。 | ローカルエンドポイントURLのポートから導出する `~/.aws/emulator/<ポート>/emulator_credentials` |
-| 3 | ローカルCA証明書パス | Y00_S3_LOCAL_CA_BUNDLE | ローカル実行時にHTTPSで接続するためのCA証明書のパス（AWS Emulatorが生成する `ca.pem`）。ローカルエンドポイントURLが設定されている場合のみ使用される。 | ローカルエンドポイントURLのポートから導出する `~/.aws/emulator/<ポート>/ca.pem` |
-| 4 | ローカルリージョン | Y00_S3_LOCAL_REGION | ローカル実行時に使用するリージョン。ローカルエンドポイントURLが設定されている場合のみ使用される。 | ap-northeast-1 |
-| 5 | マルチパートアップロードパートサイズ | Y00_S3_UPLOAD_PART_SIZE_MIB | マルチパートアップロードで使用するパートサイズ（MiB）。最小5MiBのため5以上の値を指定すること。 | 5 |
-| 6 | マルチパートダウンロードパートサイズ | Y00_S3_DOWNLOAD_PART_SIZE_MIB | マルチパートダウンロードで使用するパートサイズ（MiB）。最小5MiBのため5以上の値を指定すること。 | 5 |
-| 7 | アップロード並列数 | Y00_S3_UPLOAD_CONCURRENCY | アップロード時の並列数。 | 5 |
-| 8 | ダウンロード並列数 | Y00_S3_DOWNLOAD_CONCURRENCY | ダウンロード時の並列数。 | 5 |
-| 9 | 最大取得数 | Y00_S3_MAX_KEY_NUM | ListやCopy関数でS3から一度に取得できる数。最大1000。 | 1000 |
-
-### 製造・テスト支援機能
+#### 製造・テスト支援機能
 
 製造・単体テスト時は、開発端末でのローカル動作確認やテスト実行を容易にするため、AWS Emulatorを利用してS3へのアクセスをローカルで代替する。
 
@@ -371,24 +306,1104 @@ s3（着色部）：本機能
 
 実行端末に本物のAWSの認証情報が環境変数として設定されている場合でも、ローカル実行時はコードで指定した認証情報を使用する。環境変数は書き換えない。
 
-AWS Emulatorは起動のたびに認証情報と証明書を生成し直す。そのため、認証情報と証明書は、アプリケーションの起動時に読み込む。
+AWS Emulatorは、起動のたびに認証情報と証明書を生成し直す。そのため、認証情報と証明書は、アプリケーションの起動時に読み込む。
 
 AWS Emulatorの準備（起動や初期バケットの作成など）は、開発者およびテスト環境の準備者が行うこと。
 
-クラウド環境ではAWS S3を利用するため、ローカルエンドポイントURLなどのローカル用の設定を記述しないこと。
+クラウド環境ではAmazon S3を利用するため、ローカルエンドポイントURLなどのローカル用の設定を記述しないこと。
 
-## 使用例
+## 機能詳細
 
-- 本サービスの使用例を以下に示す。
+### API仕様
 
-初期化処理
+オブジェクトストレージアクセスのAPI仕様を以下に示す。
+
+各APIは、必須の引数（バケット名、ファイルパス等）が空の場合、S3へアクセスせずに引数チェックエラーを返す。
+
+#### S3Accessor.Copy
+
+同一S3バケット上でファイルをコピーする。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| S3上でのコピー元ファイルパス | string | 要 | コピー元のファイルパス。 |
+| S3上でのコピー先ファイルパス | string | 要 | コピー先のファイルパス。 |
+| 排他オプション | ...ConditionOption（可変長） | 不要 | 省略時は排他しない。既存オブジェクトのETagの指定、または新規作成のみの指定のいずれかを指定する（「[排他制御（更新系の操作）](#排他制御更新系の操作)」を参照）。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | コピーに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 同一バケットをコピー元とコピー先に指定して、CopyAcrossBucketsを呼び出す。
+
+##### 例外
+
+CopyAcrossBucketsと同じ（「[S3Accessor.CopyAcrossBuckets](#s3accessorcopyacrossbuckets)」を参照）。
+
+#### S3Accessor.CopyAcrossBuckets
+
+バケットをまたいでファイルをコピーする。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| コピー元バケット名 | string | 要 | コピー元のバケット名。 |
+| S3上でのコピー元ファイルパス | string | 要 | コピー元のファイルパス。 |
+| コピー先バケット名 | string | 要 | コピー先のバケット名。 |
+| S3上でのコピー先ファイルパス | string | 要 | コピー先のファイルパス。 |
+| 排他オプション | ...ConditionOption（可変長） | 不要 | 省略時は排他しない。既存オブジェクトのETagの指定、または新規作成のみの指定のいずれかを指定する（「[排他制御（更新系の操作）](#排他制御更新系の操作)」を参照）。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | コピーに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 排他オプションが指定された場合は、条件（コピー元に対するx-amz-copy-source-if-match、またはIf-None-Match）を設定する。
+2. 単一のCopyObjectでコピーする。排他オプションを省略した場合、コピー先にファイルが既に存在するときは上書きする。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | 排他の条件を満たさない（412 Precondition Failed） | S3から返されたエラー |
+| 3 | 条件付きの操作が競合した（409 ConditionalRequestConflict） | S3から返されたエラー |
+| 4 | S3へのリクエストに失敗した | S3から返されたエラー |
+
+#### S3Accessor.CopyFolder
+
+同一S3バケット上でフォルダをコピーする。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| コピーしたいフォルダのパス | string | 要 | バケット直下の場合は空文字（""）を指定する。 |
+| コピー先パス | string | 要 | バケット直下の場合は空文字（""）を指定する。 |
+| 直下すべてのファイルとフォルダをコピーするかどうか | bool | 要 | true：直下すべてのファイルとフォルダをコピーする。<br>false：直下のファイルのみコピーする。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | コピーに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 同一バケットをコピー元とコピー先に指定して、CopyFolderAcrossBucketsを呼び出す。
+
+##### 例外
+
+CopyFolderAcrossBucketsと同じ（「[S3Accessor.CopyFolderAcrossBuckets](#s3accessorcopyfolderacrossbuckets)」を参照）。
+
+#### S3Accessor.CopyFolderAcrossBuckets
+
+バケットをまたいでフォルダをコピーする。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| コピー元バケット名 | string | 要 | コピー元のバケット名。 |
+| コピーしたいフォルダのパス | string | 要 | バケット直下の場合は空文字（""）を指定する。 |
+| コピー先バケット名 | string | 要 | コピー先のバケット名。 |
+| コピー先パス | string | 要 | バケット直下の場合は空文字（""）を指定する。 |
+| 直下すべてのファイルとフォルダをコピーするかどうか | bool | 要 | true：直下すべてのファイルとフォルダをコピーする。<br>false：直下のファイルのみコピーする。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | コピーに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. フォルダのパスの末尾にスラッシュを付与する（「[フォルダの指定](#フォルダの指定)」を参照）。
+2. コピー元とコピー先が同じ場合は、何もせずに終了する。
+3. Listで、コピー元フォルダのオブジェクトの一覧を取得する。
+4. 取得したオブジェクトのうち、直下すべてを対象とする場合はすべてのオブジェクトを、直下のファイルのみを対象とする場合はフォルダ直下のファイルを、CopyAcrossBucketsでコピーする。空のフォルダは、コピー先に空のオブジェクトをアップロードして作成する。
+5. 既にコピー先にファイルが存在する場合は上書きする。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | バケット名が空 | 引数チェックエラー |
+| 2 | オブジェクトの一覧の取得、またはコピーに失敗した | S3から返されたエラー。エラーが発生した時点で処理を終了するため、一部のファイルがコピーされたまま残る可能性がある。 |
+
+#### S3Accessor.Delete
+
+S3バケット上のファイルを削除する。バージョニングが有効なバケットでは、最新バージョンを削除マーカーとして設定する論理削除となる。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| 削除したいファイルのファイルパス | string | 要 | 削除するファイルのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | 削除に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. DeleteObjectで、指定されたファイルを削除する。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | S3へのリクエストに失敗した | S3から返されたエラー |
+
+#### S3Accessor.DeleteAllVersions
+
+S3バケット上のファイルを、過去バージョンを含めてすべて削除する。本関数で削除した後は、バージョニングが有効なバケットであっても、削除したファイルの過去バージョンを復元できない。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| 削除したいファイルのファイルパス | string | 要 | 削除するファイルのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | 削除に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 指定されたファイルの全バージョンの情報を取得する。
+2. 最大取得数（Y00_S3_MAX_KEY_NUM）ごとに分けて、全バージョンを削除する。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | 指定されたオブジェクトが存在しない | エラーオブジェクト |
+| 3 | 削除に失敗した | エラーオブジェクト。エラーが発生した時点で処理を終了するため、一部のバージョンが削除されずに残る可能性がある。 |
+
+#### S3Accessor.DeleteByVersionId
+
+S3バケット上の、指定されたバージョン情報を持つファイルを削除する。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| 削除したいファイルのファイルパス | string | 要 | 削除するファイルのパス。 |
+| 削除したいファイルのバージョン情報 | string | 要 | 削除するバージョンのバージョンID。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | 削除に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. DeleteObjectで、指定されたバージョンのファイルを削除する。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | S3へのリクエストに失敗した | S3から返されたエラー |
+
+#### S3Accessor.DeleteFolder
+
+S3バケット上のフォルダに含まれるすべてのファイルおよびフォルダ、またはそのフォルダ直下のファイルのみを削除する。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| 削除したいフォルダのパス | string | 要 | バケット直下の場合は空文字（""）を指定する。 |
+| 直下すべてのファイルとフォルダを削除するかどうか | bool | 要 | true：直下すべてのファイルとフォルダを削除する。<br>false：直下のファイルのみ削除する。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | 削除に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. フォルダのパスの末尾にスラッシュを付与する（「[フォルダの指定](#フォルダの指定)」を参照）。
+2. Listで、フォルダのオブジェクトの一覧を取得する。
+3. 取得したオブジェクトのうち、直下すべてを対象とする場合はすべてのオブジェクトを、直下のファイルのみを対象とする場合はフォルダ直下のファイルを、Deleteで削除する。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | バケット名が空 | 引数チェックエラー |
+| 2 | オブジェクトの一覧の取得、または削除に失敗した | S3から返されたエラー。エラーが発生した時点で処理を終了するため、一部のファイルが削除されずに残る可能性がある。 |
+
+#### S3Accessor.Download
+
+指定されたS3バケットから、\[\]byte形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を超える場合は、透過的にマルチパートダウンロードを行う。
+
+ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルには推奨しない。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ダウンロードしたいファイルのパス | string | 要 | ダウンロードするファイルのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| コンテント | \[\]byte | ダウンロードしたデータ。 |
+| エラーオブジェクト | error | ダウンロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. GetSizeで、ファイルのサイズを取得する。
+2. 取得したサイズのバッファを確保し、DownloadToWriterでダウンロードする。
+3. ダウンロードしたデータを返す。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | サイズの取得、またはダウンロードに失敗した | S3から返されたエラー |
+
+#### S3Accessor.DownloadAllVersionsToDirectory
+
+指定されたファイルについて全バージョンをダウンロードし、指定されたディレクトリに保存する。
+
+出力ファイル名は、ダウンロード対象のファイル名に最終変更日時を付与したものとなる。最終変更日時が複数のバージョンで重複する場合は、末尾に連番を付与する。
+
+##### 事前条件
+
+- 保存先のディレクトリが存在すること。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ダウンロードしたいファイルのパス | string | 要 | ダウンロードするファイルのパス。 |
+| 保存先のディレクトリパス | string | 要 | ダウンロードしたファイルを保存するディレクトリ。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| ダウンロードしたファイル情報のスライス | \[\]DownloadAllVersionsToDirectoryOutput | ダウンロードしたファイルごとの情報（「[DownloadAllVersionsToDirectoryOutput](#downloadallversionstodirectoryoutput)」を参照）。保存先のディレクトリおよびファイルは、呼び出し元で使用後に削除すること。本関数内では削除しない。 |
+| エラーオブジェクト | error | ダウンロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 指定されたファイルの全バージョンの情報を取得する。
+2. バージョンごとに、出力ファイル名（ファイル名＋最終変更日時。重複する場合は末尾に連番を付与）を決め、保存先のディレクトリにダウンロードする。
+3. ダウンロードしたファイルの情報のスライスを返す。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | 保存先のディレクトリが存在しない | エラーオブジェクト |
+| 3 | バージョンの情報の取得、またはダウンロードに失敗した | S3から返されたエラー |
+
+#### S3Accessor.DownloadAsReader
+
+S3上のファイルを、ReadCloser形式でダウンロードする。一定サイズ（デフォルト5MiB）を超える場合は、透過的にマルチパートダウンロードを行う。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ダウンロードしたいファイルのパス | string | 要 | ダウンロードするファイルのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| コンテントのReadCloser | io.ReadCloser | ダウンロードしたデータのReadCloser。利用終了後に、呼び出し元でクローズすること。 |
+| エラーオブジェクト | error | ダウンロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 指定されたファイルをダウンロードし、ReadCloserとして返す。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | S3へのリクエストに失敗した | S3から返されたエラー |
+
+#### S3Accessor.DownloadAsString
+
+指定されたS3バケットから、string形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を超える場合は、透過的にマルチパートダウンロードを行う。
+
+ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルには推奨しない。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ダウンロードしたいファイルのパス | string | 要 | ダウンロードするファイルのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| コンテント | string | ダウンロードしたデータ。 |
+| エラーオブジェクト | error | ダウンロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. Downloadでデータをダウンロードし、stringに変換して返す。
+
+##### 例外
+
+Downloadと同じ（「[S3Accessor.Download](#s3accessordownload)」を参照）。
+
+#### S3Accessor.DownloadToFile
+
+指定されたS3バケットから、ファイル形式でデータをダウンロードする。一定サイズ（デフォルト5MiB）を超える場合は、透過的にマルチパートダウンロードを行う。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ダウンロードしたいファイルのパス | string | 要 | ダウンロードするファイルのパス。 |
+| 保存先のファイルパス | string | 要 | ディレクトリ名ではなく、ファイル名を指定する。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | ダウンロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 保存先のファイルを作成する。
+2. 作成したファイルに、指定されたファイルをダウンロードする。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | 保存先のファイルの作成に失敗した | エラーオブジェクト |
+| 3 | ダウンロードに失敗した | S3から返されたエラー |
+
+#### S3Accessor.DownloadToWriter
+
+指定されたS3バケットから、渡されたWriterにデータをダウンロードする。一定サイズ（デフォルト5MiB）を超える場合は、透過的にマルチパートダウンロードを行う。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ダウンロードしたいファイルのパス | string | 要 | ダウンロードするファイルのパス。 |
+| ダウンロード先のWriter | io.WriterAt | 要 | ダウンロードしたデータを書き込むWriter。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | ダウンロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 指定されたファイルをダウンロードし、Writerに書き込む。パートサイズ（Y00_S3_DOWNLOAD_PART_SIZE_MIB）と並列数（Y00_S3_DOWNLOAD_CONCURRENCY）は、プロパティの値を使用する。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | ダウンロードに失敗した | S3から返されたエラー |
+
+#### S3Accessor.ReadAt
+
+S3から、指定したバイト範囲のデータを取得する。本関数では、マルチパートダウンロードを行わない。
+
+ダウンロードしたデータをオンメモリで処理するため、サイズが大きいファイルには推奨しない。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ダウンロードしたいファイルのパス | string | 要 | ダウンロードするファイルのパス。 |
+| 読み込みたい領域分を確保したbyteスライス | \[\]byte | 要 | 取得したデータを格納する。スライスの長さ分のデータを取得する。 |
+| オフセット | int64 | 要 | 取得を開始する位置。0以上の値を指定する。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| 取得したバイト数 | int | 引数のbyteスライスに格納したバイト数。 |
+| エラーオブジェクト | error | 取得に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. オフセットから、引数のbyteスライスに確保されている領域分のバイト範囲を指定して、データを取得する。
+2. 取得したデータを引数のbyteスライスに格納し、格納したバイト数を返す。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空、またはオフセットが負数 | 引数チェックエラー |
+| 2 | オフセットが対象のファイルのサイズより大きい | InvalidRangeエラー |
+| 3 | オフセットから開始して引数のbyteスライスに確保されている領域分だけデータをダウンロードする際に、ファイルの終端を超過した（ファイルの終端を超過するダウンロード要求） | unexpected EOFエラー |
+
+#### S3Accessor.Exists
+
+S3上に、指定されたオブジェクトが存在するかどうかを確認する。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| 存在チェックしたいオブジェクトのパス | string | 要 | 存在を確認するオブジェクトのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| 存在チェックの結果 | bool | 存在する場合はtrue、存在しない場合またはエラーが発生した場合はfalse。 |
+| エラーオブジェクト | error | 確認に失敗した場合のエラー。成功した場合（存在しない場合を含む）はnil。 |
+
+##### 処理ロジック
+
+1. GetMetadataで、オブジェクトのメタデータを取得する。
+2. 取得できた場合はtrueを返す。オブジェクトが存在しない（NotFound）場合は、falseとnilを返す。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | メタデータの取得に、オブジェクトが存在しない以外の理由で失敗した | S3から返されたエラー（存在チェックの結果はfalse） |
+
+#### S3Accessor.GetMetadata
+
+指定されたオブジェクトのメタデータを取得する。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| メタデータを取得したいオブジェクトのパス | string | 要 | メタデータを取得するオブジェクトのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| メタデータ取得結果 | \*s3.HeadObjectOutput | オブジェクトのメタデータ（ETag、サイズ等）。 |
+| エラーオブジェクト | error | 取得に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. HeadObjectで、オブジェクトのメタデータを取得して返す。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | S3へのリクエストに失敗した（オブジェクトが存在しない場合を含む） | S3から返されたエラー |
+
+#### S3Accessor.GetSize
+
+指定されたS3上のオブジェクトのサイズを取得する。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| ファイルサイズを取得したいオブジェクトのパス | string | 要 | サイズを取得するオブジェクトのパス。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| ファイルサイズ（バイト） | int64 | オブジェクトのサイズ。 |
+| エラーオブジェクト | error | 取得に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. GetMetadataでメタデータを取得し、オブジェクトのサイズを返す。
+
+##### 例外
+
+GetMetadataと同じ（「[S3Accessor.GetMetadata](#s3accessorgetmetadata)」を参照）。
+
+#### S3Accessor.List
+
+指定されたプレフィックスに合致するオブジェクトのリストを、\[\]types.Object形式で取得する。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| 取得対象の条件となるオブジェクトキーのプレフィックス | string | 要 | 条件なし（バケット内すべて）とする場合は、空文字（""）を指定する。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| ファイル一覧取得結果のスライス | \[\]types.Object | プレフィックスに合致するオブジェクトのリスト。 |
+| エラーオブジェクト | error | 取得に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 最大取得数（Y00_S3_MAX_KEY_NUM）ずつ、プレフィックスに合致するオブジェクトを取得する。
+2. すべてのオブジェクトを取得するまで繰り返し、取得したリストを返す。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | バケット名が空 | 引数チェックエラー |
+| 2 | S3へのリクエストに失敗した | S3から返されたエラー |
+
+#### S3Accessor.ListKeys
+
+指定されたプレフィックスに合致するオブジェクトのリストを、\[\]string形式で取得する。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 操作対象のバケット名。 |
+| 取得対象の条件となるオブジェクトキーのプレフィックス | string | 要 | 条件なし（バケット内すべて）とする場合は、空文字（""）を指定する。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| ファイル名のリスト | \[\]string | プレフィックスに合致するオブジェクトのキーのリスト。 |
+| エラーオブジェクト | error | 取得に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. Listでオブジェクトのリストを取得し、各オブジェクトのキーのリストを返す。
+
+##### 例外
+
+Listと同じ（「[S3Accessor.List](#s3accessorlist)」を参照）。
+
+#### アップロード（S3Accessor）
+
+S3Accessorのアップロードの各メソッドは、指定されたS3バケットのパスにデータをアップロードする。データサイズが5MiB以上の場合は、自動的にマルチパートアップロードを行う。各メソッドの仕様を以下に示す。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+各メソッドは次の引数を受け取る。
+
+| メソッド | 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- | --- |
+| 共通 | バケット名 | string | 要 | アップロード先のバケット名。 |
+| 共通 | ファイル名を含めたアップロード先のパス | string | 要 | アップロード先のパス。 |
+| Upload | コンテント | \[\]byte | 要 | アップロードするデータ。 |
+| UploadFile | アップロードしたいファイルのパス | string | 要 | アップロードするファイルのパス。 |
+| UploadFromReader | アップロードしたいデータが含まれるReader | io.Reader | 要 | アップロードするデータのReader。引数のReaderは、呼び出し元でクローズすること。 |
+| UploadString | コンテント | string | 要 | アップロードする文字列データ。 |
+| UploadStringWithOwnerFullControl | コンテント | string | 要 | アップロードする文字列データ。「FULL_CONTROL」のACLオプション付きでアップロードする。 |
+| UploadWithOwnerFullControl | コンテント | \[\]byte | 要 | アップロードするデータ。「FULL_CONTROL」のACLオプション付きでアップロードする。 |
+| 共通 | 排他オプション | ...ConditionOption（可変長） | 不要 | 省略時は排他しない。既存オブジェクトのETagの指定、または新規作成のみの指定のいずれかを指定する（「[排他制御（更新系の操作）](#排他制御更新系の操作)」を参照）。 |
+
+##### 出力情報
+
+各メソッド共通。
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | アップロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. UploadFileはファイルを開き、Upload・UploadStringはデータをReaderに変換して、アップロードするデータを準備する。
+2. 排他オプションが指定された場合は、条件（If-MatchまたはIf-None-Match）を設定する。
+3. アップロードする。UploadStringWithOwnerFullControlとUploadWithOwnerFullControlは、「FULL_CONTROL」のACLオプションを付けてアップロードする。データサイズがパートサイズ（Y00_S3_UPLOAD_PART_SIZE_MIB）以上の場合は、マルチパートアップロードを行う。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | 必須の引数が空 | 引数チェックエラー |
+| 2 | アップロードするファイルを開けない（UploadFile） | エラーオブジェクト |
+| 3 | 排他の条件を満たさない（412 Precondition Failed） | S3から返されたエラー |
+| 4 | 条件付きの操作が競合した（409 ConditionalRequestConflict） | S3から返されたエラー |
+| 5 | S3へのリクエストに失敗した | S3から返されたエラー |
+
+#### 補償トランザクション付きのアップロード（TransactionalS3Accessor）
+
+TransactionalS3Accessorのアップロードの各メソッドは、対応するS3Accessorのアップロードと同じ処理でアップロードし、エラー時に補償トランザクションで、アップロードしたデータを削除する（【[FW_G_BACKEND_08 トランザクション管理](./FW_G_BACKEND_08_トランザクション管理_ソフトウェアフレームワーク機能設計書.md)】を参照）。
+
+##### 事前条件
+
+- アップロード先のバケットで、バージョニングが有効であること。
+- TransactionManagerのトランザクション内（ExecuteTransactionに渡すビジネスロジックの中）で呼び出すこと。
+
+##### 入力情報
+
+各メソッドの引数は、対応するS3Accessorのメソッドと同じ（「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照）。
+
+| メソッド | 対応するS3Accessorのメソッド | コンテントの型 |
+| --- | --- | --- |
+| UploadCompensatingTransaction | Upload | \[\]byte |
+| UploadFileCompensatingTransaction | UploadFile | string（アップロードしたいファイルのパス） |
+| UploadFromReaderCompensatingTransaction | UploadFromReader | io.Reader（アップロードしたいデータが含まれるReader） |
+| UploadStringCompensatingTransaction | UploadString | string |
+| UploadStringWithOwnerFullControlCompensatingTransaction | UploadStringWithOwnerFullControl | string |
+| UploadWithOwnerFullControlCompensatingTransaction | UploadWithOwnerFullControl | \[\]byte |
+
+##### 出力情報
+
+各メソッド共通。
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | アップロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 対応するアップロード結果を返すアップロード（RetOutput系）を呼び出して、アップロードする。
+2. アップロード結果のバージョンIDを、補償トランザクションの対象としてトランザクションに登録する。
+3. トランザクションがエラーで終了した場合は、登録したバージョンのデータを削除する。
+
+##### 例外
+
+| No | 発生条件 | 返すエラー |
+| --- | --- | --- |
+| 1 | アップロードに失敗した | 対応するアップロードのエラー。システムエラーとしてハンドリングすること。 |
+
+#### アップロード結果を返すアップロード（S3Accessor）
+
+S3Accessorのアップロード結果を返す各メソッド（RetOutput系）は、対応するアップロードと同じ処理でアップロードし、アップロード結果を返す。補償トランザクション付きのアップロードから呼び出すことを想定しているため、業務からは呼び出さないこと。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+各メソッドの引数は、対応するメソッドと同じ（「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照）。
+
+| メソッド | 対応するメソッド | 呼び出し元の補償トランザクション付きのアップロード |
+| --- | --- | --- |
+| UploadRetOutput | Upload | UploadCompensatingTransaction |
+| UploadFileRetOutput | UploadFile | UploadFileCompensatingTransaction |
+| UploadFromReaderRetOutput | UploadFromReader | UploadFromReaderCompensatingTransaction |
+| UploadStringRetOutput | UploadString | UploadStringCompensatingTransaction |
+| UploadStringWithOwnerFullControlRetOutput | UploadStringWithOwnerFullControl | UploadStringWithOwnerFullControlCompensatingTransaction |
+| UploadWithOwnerFullControlRetOutput | UploadWithOwnerFullControl | UploadWithOwnerFullControlCompensatingTransaction |
+
+##### 出力情報
+
+各メソッド共通。
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| アップロード結果 | \*manager.UploadOutput | アップロードの結果（バージョンID等）。 |
+| エラーオブジェクト | error | アップロードに失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 対応するメソッドと同じ処理でアップロードし、アップロード結果を返す。
+
+##### 例外
+
+対応するメソッドと同じ（「[アップロード（S3Accessor）](#アップロードs3accessor)」を参照）。
+
+#### マルチパートアップロードの個別操作（S3Accessor）
+
+マルチパートアップロードの開始、パートのアップロード、完了、中止を個別に行う。通常のアップロードでは、5MiB以上のデータは透過的にマルチパートアップロードで送信されるため、これらのメソッドを使う必要はない。パートの分割を業務側で制御する場合に使用する。
+
+##### 事前条件
+
+- UploadPart、CompleteMultipartUpload、AbortMultipartUploadは、CreateMultipartUploadで取得したアップロード情報を指定すること。
+
+##### 入力情報
+
+| メソッド | 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- | --- |
+| CreateMultipartUpload | バケット名 | string | 要 | アップロード先のバケット名。 |
+| CreateMultipartUpload | キー | string | 要 | アップロード先のオブジェクトのキー。 |
+| UploadPart | パート番号 | int32 | 要 | アップロードするパートの番号。 |
+| UploadPart | アップロード情報 | \*MultipartUploadPartInfo | 要 | CreateMultipartUploadで取得したアップロード情報。 |
+| UploadPart | データ | io.ReadSeeker | 要 | アップロードするパートのデータ。 |
+| CompleteMultipartUpload | アップロード情報 | \*MultipartUploadPartInfo | 要 | CreateMultipartUploadで取得したアップロード情報。 |
+| AbortMultipartUpload | アップロード情報 | \*MultipartUploadPartInfo | 要 | CreateMultipartUploadで取得したアップロード情報。 |
+
+MultipartUploadPartInfoの定義を以下に示す。
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| BucketName | string | バケット名 |
+| KeyPath | string | オブジェクトのキー |
+| UploadId | string | マルチパートアップロードのID |
+| PartsETags | \[\]types.CompletedPart | アップロード済みのパートの情報 |
+
+##### 出力情報
+
+| メソッド | 項目名 | 型 | 説明 |
+| --- | --- | --- | --- |
+| CreateMultipartUpload | アップロード情報 | \*MultipartUploadPartInfo | 開始したマルチパートアップロードの情報。 |
+| UploadPart | パートのアップロード結果 | \*s3.UploadPartOutput | AWS SDKの結果。 |
+| CompleteMultipartUpload | 完了の結果 | \*s3.CompleteMultipartUploadOutput | AWS SDKの結果。 |
+| AbortMultipartUpload | 中止の結果 | \*s3.AbortMultipartUploadOutput | AWS SDKの結果。 |
+| 各メソッド共通 | エラーオブジェクト | error | 失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. CreateMultipartUploadで、マルチパートアップロードを開始し、アップロード情報を返す。
+2. UploadPartで、パートをアップロードし、アップロード情報にパートの情報を追加する。
+3. CompleteMultipartUploadで、アップロードしたパートを結合して完了する。途中で中止する場合は、AbortMultipartUploadを呼び出す。
+
+##### 例外
+
+- AWS SDKの呼び出しに失敗した場合はエラーを返す。
+
+#### S3Accessor.SelectObjectContent
+
+SQL式でオブジェクトの内容を抽出する（S3 Select）。対象のオブジェクトはヘッダ行のないCSVとし、結果はすべての値をクオート文字で囲んだCSVで返す。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| バケット名 | string | 要 | 対象のバケット名。 |
+| キー | string | 要 | 対象のオブジェクトのキー。 |
+| SQL式 | string | 要 | 抽出に使用するSQL式。 |
+| クオート文字 | string | 要 | 結果のCSVの値を囲むクオート文字。 |
+| 開始バイト | int | 要 | 抽出の対象とする範囲の開始位置（バイト）。0以上とする。 |
+| 終了バイト | int | 要 | 抽出の対象とする範囲の終了位置（バイト）。開始バイト以上とする。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| 抽出結果 | \*s3.SelectObjectContentOutput | AWS SDKの結果。 |
+| エラーオブジェクト | error | 失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 引数を確認する。バケット名、キー、SQL式、クオート文字のいずれかが空の場合、または範囲が不正な場合はエラーを返す。
+2. 指定した範囲を対象に、SQL式でオブジェクトの内容を抽出して返す。
+
+##### 例外
+
+- バケット名、キー、SQL式、クオート文字のいずれかが空の場合はエラーを返す。
+- 開始バイト・終了バイトが0未満の場合、または終了バイトが開始バイトより小さい場合はエラーを返す。
+- AWS SDKの呼び出しに失敗した場合はエラーを返す。
+
+#### NewS3Accessor
+
+S3Accessorを生成する。ソフトウェアフレームワーク内（TransactionalS3Accessorの生成、テスト支援）で使用する。業務からは呼び出さないこと。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| logger | logging.Logger | 要 | ロガー。 |
+| config | apconfig.Config | 要 | 設定値。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| S3アクセサ | S3Accessor | S3にアクセスするインタフェース。 |
+| エラーオブジェクト | error | 生成に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. 設定値を基にS3のクライアントを生成し、S3Accessorとして返す。
+
+##### 例外
+
+- S3のクライアントの生成に失敗した場合はエラーを返す。
+
+#### NewTransactionalS3Accessor
+
+TransactionalS3Accessorを生成する。ApplicationContextが初期化時に使用する。業務からは呼び出さないこと。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| cfg | apconfig.Config | 要 | 設定値。 |
+| log | logging.Logger | 要 | ロガー。 |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| S3トランザクションアクセサ | TransactionalS3Accessor | 補償トランザクション付きでS3にアクセスするインタフェース。 |
+| エラーオブジェクト | error | 生成に失敗した場合のエラー。成功した場合はnil。 |
+
+##### 処理ロジック
+
+1. NewS3AccessorでS3Accessorを生成し、それを保持したTransactionalS3Accessorを返す。
+
+##### 例外
+
+- S3Accessorの生成に失敗した場合はエラーを返す。
+
+#### トランザクションの開始・終了（TransactionalS3Accessor）
+
+補償トランザクションの登録先となるトランザクションを設定・解除する。トランザクション管理（TransactionManager）がトランザクションの開始時と終了時に呼び出す。業務からは呼び出さないこと。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| メソッド | 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- | --- |
+| StartTransaction | トランザクション | Transaction | 要 | 補償トランザクションの登録先となるトランザクション。 |
+| EndTransaction | なし | - | - | - |
+
+##### 出力情報
+
+なし。
+
+##### 処理ロジック
+
+1. StartTransactionで、引数のトランザクションを保持する。
+2. EndTransactionで、保持したトランザクションを解除する。
+
+##### 例外
+
+なし。
+
+#### TransactionalS3Accessor.DeleteCompensatingTransaction
+
+トランザクションに登録したファイルを、バージョンを指定して削除する（補償トランザクション）。トランザクション管理がロールバック時に呼び出す。業務からは呼び出さないこと。
+
+##### 事前条件
+
+- StartTransactionでトランザクションを設定していること。
+
+##### 入力情報
+
+なし。
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| エラーオブジェクト | error | 削除に失敗した場合のエラー。成功した場合、または登録したファイルがない場合はnil。 |
+
+##### 処理ロジック
+
+1. トランザクションに登録したファイルの情報（バケット名、キー、バージョンID）を取得する。登録がない場合は何もしない。
+2. 登録した各ファイルを、DeleteByVersionIdで削除する。
+
+##### 例外
+
+- 削除に失敗した場合は、ERRORレベルのログ（E_FRAW_0010）を出力し、エラーを返す。残りのファイルは削除しない。
+
+#### WithIfMatch／WithIfNoneMatch
+
+更新系の関数に渡す排他オプションを生成する（「[排他制御（更新系の操作）](#排他制御更新系の操作)」を参照）。
+
+##### 事前条件
+
+- WithIfMatchに渡すETagは、GetMetadataで取得していること。
+
+##### 入力情報
+
+| 関数 | 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- | --- |
+| WithIfMatch | etag | string | 要 | 既存オブジェクトのETag。 |
+| WithIfNoneMatch | なし | - | - | - |
+
+##### 出力情報
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| 排他オプション | ConditionOption | 更新系の関数に渡す排他オプション。 |
+
+##### 処理ロジック
+
+1. WithIfMatchは、ETagの一致を条件とする排他オプションを返す。アップロードでは「If-Match」、コピーではコピー元に対する「x-amz-copy-source-if-match」を設定する。
+2. WithIfNoneMatchは、オブジェクトが存在しないことを条件とする排他オプションを返す。アップロードでは「If-None-Match」を設定する。
+
+##### 例外
+
+なし。条件を満たさない場合のエラーは、排他オプションを渡した更新系の関数が返す。
+
+#### DownloadAllVersionsToDirectoryOutput
+
+DownloadAllVersionsToDirectoryで返す、ダウンロードしたファイルの情報の構造体。
+
+| 項目名 | 型 | 説明 |
+| --- | --- | --- |
+| FilePath | string | 保存したファイルのパス |
+| Key | string | オブジェクトのキー |
+| VersionId | string | バージョンID |
+| LastModified | time.Time | 最終更新日時 |
+| Size | int64 | サイズ（バイト） |
+| IsLatest | bool | 最新のバージョンかどうか |
+| ETag | string | ETag |
+
+### プロパティ／環境変数
+
+本機能で使用するプロパティを以下に示す。
+
+| プロパティ名称 | 必須 | 設定値 | デフォルト値 | 備考 |
+| --- | --- | --- | --- | --- |
+| Y00_S3_LOCAL_ENDPOINT（ローカルエンドポイントURL） | 不要 | ローカルで使用するS3のエンドポイントURL（例：AWS Emulatorの`https://127.0.0.1:9297`）。設定されている場合はローカル実行とみなし、接続先、パススタイルでのアクセス、認証情報、CA証明書、リージョンをローカル用に設定する。 | - | 取得元：設定ファイル（ローカル実行時のみ使用） |
+| Y00_S3_LOCAL_CREDENTIALS_FILE（ローカル認証情報ファイルパス） | 不要 | ローカル実行時に認証情報を読み込むファイルのパス（AWS Emulatorが起動時に生成する`emulator_credentials`）。ローカルエンドポイントURLが設定されている場合のみ使用する。 | ローカルエンドポイントURLのポートから導出する`~/.aws/emulator/<ポート>/emulator_credentials` | 取得元：設定ファイル（ローカル実行時のみ使用） |
+| Y00_S3_LOCAL_CA_BUNDLE（ローカルCA証明書パス） | 不要 | ローカル実行時にHTTPSで接続するためのCA証明書のパス（AWS Emulatorが生成する`ca.pem`）。ローカルエンドポイントURLが設定されている場合のみ使用する。 | ローカルエンドポイントURLのポートから導出する`~/.aws/emulator/<ポート>/ca.pem` | 取得元：設定ファイル（ローカル実行時のみ使用） |
+| Y00_S3_LOCAL_REGION（ローカルリージョン） | 不要 | ローカル実行時に使用するリージョン。ローカルエンドポイントURLが設定されている場合のみ使用する。 | ap-northeast-1 | 取得元：設定ファイル（ローカル実行時のみ使用） |
+| Y00_S3_UPLOAD_PART_SIZE_MIB（マルチパートアップロードパートサイズ） | 不要 | マルチパートアップロードで使用するパートサイズ（MiB）。最小5MiBのため、5以上の値を指定すること。 | 5 | 取得元：AppConfig |
+| Y00_S3_DOWNLOAD_PART_SIZE_MIB（マルチパートダウンロードパートサイズ） | 不要 | マルチパートダウンロードで使用するパートサイズ（MiB）。最小5MiBのため、5以上の値を指定すること。 | 5 | 取得元：AppConfig |
+| Y00_S3_UPLOAD_CONCURRENCY（アップロード並列数） | 不要 | アップロード時の並列数。 | 5 | 取得元：AppConfig |
+| Y00_S3_DOWNLOAD_CONCURRENCY（ダウンロード並列数） | 不要 | ダウンロード時の並列数。 | 5 | 取得元：AppConfig |
+| Y00_S3_MAX_KEY_NUM（最大取得数） | 不要 | ListやCopy関数でS3から一度に取得できる数。最大1000。 | 1000 | 取得元：AppConfig |
+
+## 利用例
+
+本機能の利用例を以下に示す。
+
+### 初期化処理
+
+ApplicationContextのGetS3Accessor関数を呼び出してS3Accessorを取得し、ビジネスロジックに渡す。
 
 ```golang
 package main
 
 import (
     // 省略...
-    
+
     "gitlab.dev.kenpoapp.local/architecture-team/kenpoapp-fw-go.git/pkg/component"
 )
 
@@ -396,7 +1411,7 @@ import (
 func initBiz(ac component.ApplicationContext, r *gin.Engine) {
 
     // 省略...
-    
+
     // サービスの作成
     // ApplicationContextのGetS3Accessor関数を呼び出してS3Accessorを取得し、コンポーネントにDIする
     todoService := service.New(ac.GetLogger(), ac.GetApConfig(), todoRepository, asyncMessageRepository, ac.GetS3Accessor())
@@ -405,7 +1420,9 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
 }
 ```
 
-ダウンロード
+### ダウンロード
+
+\[\]byte、string、ファイル、Readerの各形式でダウンロードする例と、バイト範囲の取得、全バージョンのダウンロードの例を示す。
 
 ```golang
     // バケット名
@@ -476,7 +1493,9 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     // 省略...
 ```
 
-アップロード
+### アップロード
+
+\[\]byte、string、ファイル、Readerの各形式でアップロードする例を示す。
 
 ```golang
     // アップロードデータ
@@ -524,14 +1543,16 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     // 省略...
 ```
 
-アップロード（補償トランザクション）。  
-エラー時に補償トランザクションでアップロードしたデータを削除する。補償トランザクション用のアップロードはバージョン情報を用い、アップロードしたバージョンのデータを削除する。そのためバージョニングが有効なバケットでのみ利用可能。  
-補償トランザクション用のアップロードはtransaction.TransactionalS3Accessorを利用する。
+### アップロード（補償トランザクション）
+
+エラー時に補償トランザクションで、アップロードしたデータを削除する。補償トランザクション用のアップロードはバージョン情報を用い、アップロードしたバージョンのデータを削除する。そのため、バージョニングが有効なバケットでのみ利用できる。
+
+補償トランザクション用のアップロードには、transaction.TransactionalS3Accessorを利用する。
 
 ```golang
     type sampleServiceImpl struct {
         // 省略...
-        s3Accessor    transaction.TransactionalS3Accessor
+        s3Accessor transaction.TransactionalS3Accessor
     }
 
     // アップロードデータ
@@ -579,7 +1600,9 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     // 省略...
 ```
 
-情報取得、存在チェック
+### 情報取得、存在チェック
+
+オブジェクトの一覧の取得、存在チェック、ファイルサイズの取得の例を示す。
 
 ```golang
     // 省略...
@@ -588,9 +1611,9 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     var bucketName string = "bucket-name"
     // 操作対象ファイルパス
     var keyPath string = "dir/samplefile.txt"
-    
+
     // オブジェクト一覧取得
-    // sample-api-goをprefixとして、オブジェクト名の一覧を取得する
+    // sample-api-goをプレフィックスとして、オブジェクト名の一覧を取得する
     list, err := ts.s3Accessor.ListKeys(bucketName, "sample-api-go")
     if err != nil {
         return nil, customerrors.NewSystemError(err, message.E_EX_9001)
@@ -615,7 +1638,9 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     // 省略...
 ```
 
-コピー
+### コピー
+
+同一バケット内と異なるバケット間で、ファイルとフォルダをコピーする例を示す。
 
 ```golang
     // バケット名
@@ -631,7 +1656,7 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     }
 
     // フォルダコピー（同一バケット内）
-    // sample-api-goフォルダの配下のファイルとフォルダ全てを対象として、sample-api-go-2フォルダにコピー
+    // sample-api-goフォルダの配下のファイルとフォルダすべてを対象として、sample-api-go-2フォルダにコピー
     err = ts.s3Accessor.CopyFolder(bucketName, "sample-api-go", "sample-api-go-2", true)
     if err != nil {
         return nil, customerrors.NewSystemError(err, message.E_EX_9001)
@@ -650,14 +1675,16 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     }
 ```
 
-削除
+### 削除
+
+ファイル、全バージョン、フォルダを削除する例を示す。
 
 ```golang
     // バケット名
     var bucketName string = "bucket-name"
     // 削除対象ファイルパス
     var keyPath string = "dir/samplefile.txt"
-    
+
     // ファイル削除
     err = ts.s3Accessor.Delete(bucketName, keyPath)
     if err != nil {
@@ -671,7 +1698,7 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
     }
 
     // フォルダ削除
-    // sample-api-go-2フォルダおよび中に含まれる全てのファイルとフォルダを削除する。
+    // sample-api-go-2フォルダおよび中に含まれるすべてのファイルとフォルダを削除する。
     err = ts.s3Accessor.DeleteFolder(bucketName, "sample-api-go-2", true)
     if err != nil {
         return nil, customerrors.NewSystemError(err, message.E_EX_9001)
@@ -680,12 +1707,10 @@ func initBiz(ac component.ApplicationContext, r *gin.Engine) {
 
 ## その他
 
-その他の本サービスに係る特記すべき事項を以下に示す。
+その他の本機能に係る特記すべき事項を以下に示す。
 
 ### システム基盤とのインタフェース
 
-未完了のマルチパートアップロードを自動で削除するためのライフサイクルポリシーは、システム基盤側でS3バケットに設定すること。
+未完了のマルチパートアップロード、保持期間を超えたオブジェクト、および過去バージョンを自動で削除するためのライフサイクルポリシーは、システム基盤側でS3バケットに設定すること。
 
 ### 利用するDBテーブル
-
-なし。

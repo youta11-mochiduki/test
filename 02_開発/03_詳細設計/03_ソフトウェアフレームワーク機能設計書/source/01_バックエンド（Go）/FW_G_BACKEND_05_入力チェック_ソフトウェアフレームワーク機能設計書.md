@@ -4,32 +4,38 @@
 
 ### 概要
 
-ユーザーが入力した値や外部システムから受信した、電文、ファイルの値等、妥当かどうかを検証する機能を提供する。
+ユーザが入力した値や外部システムから受信した電文、ファイル等の値について、妥当性を検証する機能を提供する。
 
 #### 入力チェックの分類
 
-入力チェックは、単項目チェック、相関項目チェックに分類される。
+入力チェックは単項目チェックと相関項目チェックに分類する。
 
-本機能では、それぞれのチェックに対応した手段を提供する。
+本機能ではそれぞれのチェックに対応した手段を提供する。
 
 | 分類 | 説明 | 例 |
 | --- | --- | --- |
-| 単項目チェック | 単一のフィールドで完結するチェック | ・必須チェック<br>・文字列長チェック<br>・数値の範囲チェック |
-| 相関項目チェック | 複数の値を比較するチェック | ・フィールド間の大小関係チェック<br>・条件付き必須チェック<br>・リクエストデータ以外の情報との照合（ビジネスロジックで実施） |
+| 単項目チェック | 単一のフィールドで完結するチェック。 | ・必須チェック<br>・文字列長チェック<br>・数値の範囲チェック |
+| 相関項目チェック | 複数の値を比較するチェック。 | ・フィールド間の大小関係チェック<br>・条件付き必須チェック<br>・リクエストデータ以外の情報との照合（ビジネスロジックで実施） |
 
 #### 入力エラーメッセージ表示
 
-オンライン処理の場合、「FW_G_BACKEND_06 集約例外ハンドリング」機能と連携し、入力エラー内容をAPIのエラーレスポンスとして返却する。
+オンライン処理の場合は、【[FW_G_BACKEND_06 集約例外ハンドリング](./FW_G_BACKEND_06_集約例外ハンドリング_ソフトウェアフレームワーク機能設計書.md)】と連携し、入力エラーの内容をAPIのエラーレスポンスとして返す。
 
-バッチ処理の場合は、「FW_G_BACKEND_06 集約例外ハンドリング」機能と連携し、入力エラー内容をエラーログとして出力する。
-
-詳細は、各機能の設計書を参照のこと。
+オンライン処理以外（バッチ、ディレード、フロー）の場合は、入力エラーの内容をエラーログとして出力し、実行基盤へのエラー通知は【[FW_G_BACKEND_06 集約例外ハンドリング](./FW_G_BACKEND_06_集約例外ハンドリング_ソフトウェアフレームワーク機能設計書.md)】に従う。
 
 ### 前提条件
 
-事前条件を以下に示す。
-
 なし。
+
+### API一覧
+
+本機能が提供するAPIの一覧を以下に示す。
+
+| API名（論理） | API名（物理） | 説明 |
+| --- | --- | --- |
+| カスタムバリデータの追加 | AddCustomValidator(string, validator.Func) | 独自のタグと検証関数を登録する。詳細は「[AddCustomValidator](#addcustomvalidator)」を参照。 |
+
+## 機能実現方式
 
 ### 利用ライブラリ
 
@@ -39,12 +45,12 @@
 
 | No | ライブラリ名 | 説明 |
 | --- | --- | --- |
-| 1 | github.com/gin-gonic/gin | Webアプリケーション構築のためのウェブフレームワーク。 |
-| 2 | github.com/go-playground/locales | ロケーションの設定を行う。 |
-| 3 | github.com/go-playground/universal-translator | 多言語対応するためのトランスレータ。 |
+| 1 | github.com/gin-gonic/gin | GoのWebフレームワーク。 |
+| 2 | github.com/go-playground/locales | ロケールの設定を行う。 |
+| 3 | github.com/go-playground/universal-translator | 多言語に対応するためのトランスレータ。 |
 | 4 | github.com/go-playground/validator/v10 | 入力値の検証を行う。 |
 
-### コンポーネント
+### コンポーネント構成
 
 #### コンポーネント図
 
@@ -62,6 +68,9 @@ flowchart LR
         subgraph VAL["validator"]
             Validator["validator"]:::struct
         end
+        subgraph CHARSET["charset"]
+            Charset["charset"]:::struct
+        end
         subgraph MSG["message"]
             Msg["Message"]:::struct
         end
@@ -77,12 +86,13 @@ flowchart LR
 
     subgraph LEG["凡例"]
         direction TB
-        LegIf("インターフェイス"):::iface
+        LegIf("インタフェース"):::iface
         LegSt["構造体"]:::struct
     end
 
     Biz --- Validator
     Msg --- Validator
+    Validator --- Charset
     Validator --- Gin
     Validator --- Locales
     Validator --- Univ
@@ -91,10 +101,11 @@ flowchart LR
     classDef iface fill:#ffffff,stroke:#000000,stroke-dasharray:4 3
     classDef struct fill:#ffffff,stroke:#000000
     style VAL fill:#cce5ff,stroke:#000000
+    style CHARSET fill:#cce5ff,stroke:#000000
     style FW fill:#ffffff,stroke:#000000
-```  
+```
 
-validator（着色部）：本機能
+validator、charset（着色部）：本機能
 
 #### コンポーネント一覧
 
@@ -104,21 +115,22 @@ validator（着色部）：本機能
 
 | No | コンポーネント名 | 説明 |
 | --- | --- | --- |
-| 1 | ビジネスロジック | ビジネスロジック。<br>ビジネスロジックの構造体。ビジネスロジックの関数、フィールドを使用するため、ビジネスロジック毎に実装する。 |
+| 1 | ビジネスロジック | 業務の処理を行う構造体。業務ごとに実装する。 |
 | 2 | validator | 入力チェックのパッケージ。 |
-| 3 | message | ソフトウェアフレームワーク機能の「メッセージ管理」機能の構造体。 |
-| 4 | github.com/gin-gonic/gin | GoのWEBフレームワーク。 |
-| 5 | github.com/go-playground/locale | **ロケーションの設定を行う。** |
-| 6 | github.com/go-playground/universal-translator | 多言語対応するためのトランスレータ。 |
-| 7 | github.com/go-playground/validator/v10 | 入力値の検証を行う。 |
+| 3 | charset | 入力チェックで使う文字集合と縮退対象文字の定数を持つパッケージ。 |
+| 4 | message | 【[FW_G_BACKEND_10 メッセージ管理](./FW_G_BACKEND_10_メッセージ管理_ソフトウェアフレームワーク機能設計書.md)】の構造体。 |
+| 5 | github.com/gin-gonic/gin | GoのWebフレームワーク。 |
+| 6 | github.com/go-playground/locales | ロケールの設定を行う。 |
+| 7 | github.com/go-playground/universal-translator | 多言語に対応するためのトランスレータ。 |
+| 8 | github.com/go-playground/validator/v10 | 入力値の検証を行う。 |
 
 ### 実現方式
 
-入力チェックは、Goのvalidator（github.com/go-playground/validator/v10）を利用し、Resource構造体のフィールドにbindingタグでルールを指定することで実現する。
+入力チェックは、Goのvalidator（github.com/go-playground/validator/v10）を利用し、リクエスト構造体（Request）のフィールドにbindingタグでルールを指定することで実現する。
 
 #### 標準機能で提供される単項目チェック
 
-Ginのバインド機能（ShouldBindJSON等）でリクエストデータを構造体にバインドすると、同時にbindingタグで指定したルールが検証される。利用可能な標準タグの詳細は、validator/v10の公式ドキュメントを参照のこと。
+Ginのバインド機能（ShouldBindJSON等）でリクエストデータを構造体にバインドすると、同時にbindingタグで指定したルールが検証される。利用できる標準タグの詳細は、validator/v10の公式ドキュメントを参照すること。
 
 #### カスタム単項目チェック
 
@@ -126,12 +138,15 @@ Ginのバインド機能（ShouldBindJSON等）でリクエストデータを構
 
 #### 相関項目チェック
 
-相関項目チェックは、以下の2種類に分けて実現する。
+相関項目チェックは以下の2種類に分けて実現する。
 
-- 項目間チェック：同一リクエスト内の複数フィールドを比較するチェック。validator/v10のフィールド比較タグ（gtfield、ltfield等）や、構造体レベルのバリデーションで実装する。バインド時に実行される。
-- リクエスト外の情報との照合を伴うチェック：リクエストデータ以外の情報を参照して判定するチェック。validatorでは実装せず、ビジネスロジック（Service）で実施する。入力エラーとなった場合は、業務エラーとして「FW_G_BACKEND_06 集約例外ハンドリング」に渡す。
+- 項目間チェック：同一リクエスト内の複数フィールドを比較するチェック。バインド時に実行される。次の方法で実装する。
+  - 項目間の比較はvalidator/v10の`eqfield`、`gtfield`、`ltfield`などのタグを使う。
+  - 条件付き必須は`required_if`、`required_with`などの標準タグを使う。
+  - 複数項目の組み合わせによる複雑な判定は、`validator.RegisterStructValidation`で構造体レベルの検証を登録して実装する。
+- リクエスト外の情報との照合を伴うチェック：リクエストデータ以外の情報を参照して判定するチェック。validatorでは実装せず、ビジネスロジック（Service）で実施する。入力エラーとなった場合は、業務エラーとして【[FW_G_BACKEND_06 集約例外ハンドリング](./FW_G_BACKEND_06_集約例外ハンドリング_ソフトウェアフレームワーク機能設計書.md)】に渡す。
 
-### 単項目チェックのルール対応
+#### 単項目チェックのルール対応
 
 単項目チェックはvalidator/v10の標準タグとカスタムタグで実現する。
 
@@ -166,9 +181,9 @@ Ginのバインド機能（ShouldBindJSON等）でリクエストデータを構
 | 使用可能文字 | `kenpoapp_charset` | カスタム。使用可能文字の文字集合（後述）で判定する。 |
 | 使用可能文字（縮退対象文字を含む） | `kenpoapp_charset_variants` | カスタム。使用可能文字の文字集合に、縮退対象文字（後述）を加えて判定する。 |
 
-日付の書式は、バインド時の設定で扱うため、このルールでは実装しない。数値の型変換は、Go標準の`encoding/json`で行う。
+time.Time型の項目の日付書式は、バインド時の設定（time_formatタグ）で扱う。文字列型の項目は`datetime`タグで判定する。数値の型変換は、Go標準の`encoding/json`で行う。
 
-### 利用を避ける標準機能
+#### 利用を避ける標準機能
 
 次の標準タグは使用しない。
 
@@ -176,17 +191,17 @@ Ginのバインド機能（ShouldBindJSON等）でリクエストデータを構
 | --- | --- | --- |
 | `email` | RFC準拠の厳密なチェックではないため。クライアント側のルールとそろえるため、独自のルールを使う。 | `kenpoappemail` |
 | `url` | 対応していないプロトコルを検証できないため。 | 業務で必要な場合は、個別に定義する。 |
-| 日付の過去・未来（業務上の基準日に依存するもの） | 基準日は業務ロジックに依存するため。 | 業務ロジックで判定する。 |
+| 日付の過去・未来（業務上の基準日に依存するもの） | 基準日はビジネスロジックに依存するため。 | ビジネスロジックで判定する。 |
 
-### 文字集合のチェック
+#### 文字集合のチェック
 
-文字集合（コードポイント集合）を、`charset`パッケージで持つ。Goの標準ライブラリには、文字種ごとの文字集合を提供する機能がないため、次の方法で実現する。
+文字集合（コードポイント集合）は、`charset`パッケージで持つ。Goの標準ライブラリには文字種ごとの文字集合を提供する機能がないため、次の方法で実現する。
 
 - 文字集合は、コードポイントの範囲（`[]rune`の範囲）と、個別の文字の一覧で定義する。
 - JIS X 0208、JIS X 0213の区点（面・区・点）に対応する文字は、公式の対応表（JIS X 0213のUnicode対応表など）から区点ごとにコードポイントを生成し、Goのソースに埋め込む。生成処理は`go:generate`で実行する。
-- 文字列の判定は、ルーン単位で行う。ただし、合成文字（基底文字と結合用の濁点・半濁点（U+3099、U+309A））は、基底文字と結合記号の組として許可する。
+- 文字列の判定はルーン単位で行う。ただし、合成文字（基底文字と結合用の濁点・半濁点（U+3099、U+309A））は、基底文字と結合記号の組として許可する。
 
-文字集合は、次のとおり定義する。
+文字集合は次のとおり定義する。
 
 | 文字集合 | 対象 |
 | --- | --- |
@@ -206,28 +221,24 @@ Ginのバインド機能（ShouldBindJSON等）でリクエストデータを構
 | JIS X 0213追加非漢字の記号 | 1面2〜3区、8区、12〜13区 |
 | JIS X 0213追加非漢字のその他 | 1面9〜11区 |
 
-`kenpoapp_charset`は、上記のうち次の文字集合の和集合とする。ASCII制御文字、ASCII印字可能文字、CRLF、半角カナ、全角特殊文字、全角英数字、全角ひらがな、全角カタカナ、全角ギリシャ文字、全角キリル文字、罫線素片、漢字、JIS X 0213追加非漢字（全角、記号、その他）。
+`kenpoapp_charset`は、上記のうち次の文字集合の和集合とする。ASCII制御文字、ASCII印字可能文字、CRLF、半角カナ、全角特殊文字、全角英数字、全角ひらがな、全角カタカナ、全角ギリシャ文字、全角キリル文字、罫線素片、漢字、JIS X 0213追加非漢字、JIS X 0213追加非漢字の記号、JIS X 0213追加非漢字のその他。
 
-`fullwidthnosymbol`は、CRLF、全角英数字、全角ひらがな、全角カタカナ、全角ギリシャ文字、全角キリル文字、漢字、JIS X 0213追加非漢字の全角文字に加え、次の文字を許可する。
+`fullwidthnosymbol`は、CRLF、全角英数字、全角ひらがな、全角カタカナ、全角ギリシャ文字、全角キリル文字、漢字、JIS X 0213追加非漢字に加え、次の文字を許可する。
 
 - 長音「ー」（U+30FC）、繰り返し「々」（U+3005）、締め「〆」（U+3006）
 - 特殊なカタカナ（U+31F0〜U+31FF、U+30F7〜U+30FA。「ヷ」「ヸ」「ヹ」「ヺ」を含む）
 
-`fullwidth`は、上記に加えて全角特殊文字、記号（JIS X 0213追加非漢字の記号、その他）、罫線素片を含む。
+`fullwidth`は、上記に加えて全角特殊文字、記号（JIS X 0213追加非漢字の記号、JIS X 0213追加非漢字のその他）、罫線素片を含む。
 
-`kenpoapp_charset_variants`は、`kenpoapp_charset`に加えて、縮退対象文字の8文字（「―」「＼」「～」「∥」「－」「￠」「￡」「￢」）を許可する。縮退対象文字は、判定だけで変換しない。変換は[FW_G_BACKEND_18 文字列ユーティリティ](./FW_G_BACKEND_18_文字列ユーティリティ_ソフトウェアフレームワーク機能設計書.md)の`ToJisX0213NoVariants`で行う。
+`kenpoapp_charset_variants`は、`kenpoapp_charset`に加えて、縮退対象文字の8文字（「―」「＼」「～」「∥」「－」「￠」「￡」「￢」）を許可する。縮退対象文字は判定だけを行い変換しない。変換は【[FW_G_BACKEND_18 文字列ユーティリティ](./FW_G_BACKEND_18_文字列ユーティリティ_ソフトウェアフレームワーク機能設計書.md)】の`ToJisX0213NoVariants`で行う。
 
-### 縮退対象文字
+#### 縮退対象文字
 
-縮退対象文字は、8文字で、`charset`パッケージに定数として定義する。入力チェック（`kenpoapp_charset_variants`）で許容し、外部システムへ連携する前に`ToJisX0213NoVariants`でJIS X 0213内文字へ変換する。
+縮退対象文字は8文字とし、`charset`パッケージに定数として定義する。入力チェック（`kenpoapp_charset_variants`）で許容し、外部システムへ連携する前に`ToJisX0213NoVariants`でJIS X 0213内の文字へ変換する。
 
-### 相関項目チェック（実装方法）
+#### メッセージ定義
 
-相関項目チェックは、次の方法で実現する。
-
-- 同一リクエスト内の項目間の比較は、validator/v10の`eqfield`、`gtfield`、`ltfield`などのタグを使う。
-- 複数項目の組み合わせによる複雑な判定は、`validator.RegisterStructValidation`で構造体レベルのバリデーションを登録して実装する。
-- 条件付き必須は、`required_if`、`required_with`などの標準タグを使う。
+入力エラーのメッセージは、【[FW_G_BACKEND_10 メッセージ管理](./FW_G_BACKEND_10_メッセージ管理_ソフトウェアフレームワーク機能設計書.md)】で定義する。入力エラー時はメッセージIDを指定して返す（利用例の`message.W_EX_5001`等）。
 
 ## 機能詳細
 
@@ -235,24 +246,46 @@ Ginのバインド機能（ShouldBindJSON等）でリクエストデータを構
 
 入力チェックのAPI仕様を以下に示す。
 
-| No | 関数名 | 関数説明 | 引数/戻値 | 型 | 論理項目名 | 備考 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | AddCustomValidator | カスタムバリデータを追加する。 | 引数 | string | タグ | バリデータのタグ名。 |
-| 1 | AddCustomValidator | カスタムバリデータを追加する。 | 引数 | validator.Func | カスタムバリデータ関数 | バリデータを追加する関数。 |
-| 1 | AddCustomValidator | カスタムバリデータを追加する。 | 戻値 | - | - | - |
+#### AddCustomValidator
 
-### プロパティ
+カスタムバリデータを追加する。リクエストのたびに登録しないよう、初期化処理で呼び出す（「[カスタムバリデータを追加する場合](#カスタムバリデータを追加する場合)」を参照）。
+
+##### 事前条件
+
+なし。
+
+##### 入力情報
+
+| 項目名 | 型 | 必須 | 説明・制約 |
+| --- | --- | --- | --- |
+| タグ | string | 要 | バリデータのタグ名。bindingタグに指定する名前。 |
+| カスタムバリデータ関数 | validator.Func | 要 | 検証を行う関数。 |
+
+##### 出力情報
+
+なし。
+
+##### 処理ロジック
+
+1. Ginのバインド機能が使うバリデータ（validator/v10）に、タグとカスタムバリデータ関数を登録する。
+
+##### 例外
+
+なし。
+
+### プロパティ／環境変数
 
 本機能で使用するプロパティを以下に示す。
 
 なし。
 
-## 使用例
+## 利用例
 
-本サービスの使用例を以下に示す。
+本機能の利用例を以下に示す。
 
-- 既存バリデータを利用するケース  
-  コントローラ
+### 既存バリデータを利用する場合
+
+コントローラで標準タグとカスタムタグを利用する例を以下に示す。
 
 ```golang
 package controller
@@ -261,82 +294,97 @@ package controller
 import (
     "github.com/gin-gonic/gin/binding"
     "github.com/go-playground/validator/v10"
-    cvalidator"gitlab.dev.kenpoapp.local/architecture-team/kenpoapp-fw-go.git/pkg/validator"
+    customerrors "gitlab.dev.kenpoapp.local/architecture-team/kenpoapp-fw-go.git/pkg/errors"
+    cvalidator "gitlab.dev.kenpoapp.local/architecture-team/kenpoapp-fw-go.git/pkg/validator"
 )
 
 type SampleController interface {
-    // ommited
+    // omitted
 }
 
 // 構造体の定義
 type sampleControllerImpl struct {
-    log                logging.Logger
-    service            service.TodoService
+    log     logging.Logger
+    service service.TodoService
 }
 
 // (2) Requestは、REST APIで受け取るリクエストデータの構造体
 type Request struct {
     // SampleTitle は、Sampleのタイトルです。
-    SampleTitle             string `json:"sample_title" binding:"required"`
+    SampleTitle             string `json:"sample_title" binding:"notblank"`
     ArbitraryFileIdentifier string `json:"ArbitraryFileIdentifier"`
 }
 
-// (3) 関数呼び出し
+// (3) リクエストを処理する関数
 func (s *sampleControllerImpl) Register(ctx *gin.Context) (any, error) {
-    // (4) リクエストボディをリクエスト構造体にバインドし、バリデーションチェックを行う
+    // (4) リクエストボディをリクエスト構造体にバインドし、入力チェックを行う
     var request Request
     if err := ctx.ShouldBindJSON(&request); err != nil {
         // 入力チェックエラーのハンドリング（原因となるエラーあり）
         return nil, customerrors.NewValidationErrorWithCause(err, message.W_EX_5001)
     }
-    // ommited
+    // omitted
 }
 ```
 
-- （1） インポートするパッケージ。
-- （2） チェックしたいフィールドにタグをつける。
-- （3） 関数呼び出し。
-- （4） バインドされたタグのチェックを行う。
+- （1） 必要なパッケージをインポートする。
+- （2） チェックするフィールドにbindingタグでルールを指定する。
+- （3） リクエストを処理する関数を定義する。
+- （4） リクエストボディを構造体にバインドし、bindingタグのルールでチェックする。エラーの場合は入力エラー（ValidationError）を返す。
 
-- カスタムバリデータを追加しチェックするケース  
-  コントローラ
+### カスタムバリデータを追加する場合
+
+初期化処理でカスタムバリデータを登録し、コントローラでチェックする例を以下に示す。
+
+```golang
+// (1) インポート
+import (
+    cvalidator "gitlab.dev.kenpoapp.local/architecture-team/kenpoapp-fw-go.git/pkg/validator"
+)
+
+// 業務の初期化処理
+func initBiz(ac component.ApplicationContext, r *gin.Engine) {
+    // (2) カスタムバリデータを登録する
+    cvalidator.AddCustomValidator("testTag2", controller.IsValid)
+
+    // omitted
+}
+```
 
 ```golang
 package controller
 
-// (1) インポート
+// (3) インポート
 import (
     "github.com/gin-gonic/gin/binding"
     "github.com/go-playground/validator/v10"
-    cvalidator"gitlab.dev.kenpoapp.local/architecture-team/kenpoapp-fw-go.git/pkg/validator"
+    customerrors "gitlab.dev.kenpoapp.local/architecture-team/kenpoapp-fw-go.git/pkg/errors"
 )
 
 type Request struct {
-    //（2）フィールドにカスタムタグを追加。
+    // (4) フィールドにカスタムタグを追加する
     TestMessage string `json:"testMessage" binding:"testTag2"`
 }
 
 // 構造体の定義
 type sampleControllerImpl struct {
-    log                logging.Logger
-    service            service.TodoService
+    log     logging.Logger
+    service service.TodoService
 }
 
-// (3) 関数呼び出し
+// リクエストを処理する関数
 func (s *sampleControllerImpl) Register(ctx *gin.Context) (any, error) {
-    myvalidator.AddCustomValidator("testTag2", IsValid)
-
-    // (4) リクエストボディをリクエスト構造体にバインドし、バリデーションチェックを行う
+    // (5) リクエストボディをリクエスト構造体にバインドし、入力チェックを行う
     var request Request
 
     if err := ctx.ShouldBindJSON(&request); err != nil {
         // 入力チェックエラーのハンドリング（原因となるエラーあり）
         return nil, customerrors.NewValidationErrorWithCause(err, message.W_EX_5001)
     }
-    // ommited
+    // omitted
 }
 
-// (5) サンプル用カスタムバリデーション関数
+// (6) サンプル用のカスタムバリデータ関数
 func IsValid(fl validator.FieldLevel) bool {
     testMessage := fl.Field().String()
     if testMessage == "Validation successfull" {
@@ -347,26 +395,27 @@ func IsValid(fl validator.FieldLevel) bool {
 }
 ```
 
-- （1） インポートするパッケージ。
-- （2） チェックしたいフィールドにカスタムタグを追加
-- （3） 関数呼び出し
-- （4） バインドされたタグのチェックを行う。
-- （5） カスタムタグのチェックを行う。
+- （1） 必要なパッケージをインポートする。
+- （2） 初期化処理で、カスタムタグとカスタムバリデータ関数を登録する。登録は初期化時に1回だけ行い、リクエストのたびには行わない。
+- （3） 必要なパッケージをインポートする。
+- （4） チェックするフィールドにカスタムタグを追加する。
+- （5） リクエストボディを構造体にバインドし、カスタムタグのルールでチェックする。
+- （6） カスタムタグのチェックを行う関数を定義する。
 
-### 利用例の補足
+### 項目間の大小関係のチェック
 
-- 相関項目チェックの例  
-  フィールド間の大小関係を、gtfieldタグで指定する。
+フィールド間の大小関係を、gtfieldタグで指定する例を以下に示す。
 
 ```golang
 type RangeRequest struct {
-    Min int `json:"min" binding:"required"`
-    Max int `json:"max" binding:"required,gtfield=Min"` // Maxは Min より大きいこと
+    Min *int `json:"min" binding:"required"`
+    Max *int `json:"max" binding:"required,gtfield=Min"` // MaxはMinより大きいこと
 }
 ```
 
-- パスパラメータの入力チェックの例  
-  パスパラメータは、uriタグを付与した構造体にShouldBindUriでバインドし、bindingタグのルールでチェックする。
+### パスパラメータの入力チェック
+
+パスパラメータは、uriタグを付与した構造体にShouldBindUriでバインドし、bindingタグのルールでチェックする。例を以下に示す。
 
 ```golang
 type TodoUri struct {
@@ -374,12 +423,12 @@ type TodoUri struct {
 }
 ```
 
-### メッセージ定義
-
-入力エラーのメッセージは、「FW_G_BACKEND_10 メッセージ管理」機能で定義する。入力エラー時は、メッセージIDを指定して返却する（使用例の`message.W_EX_5001`等）。
-
 ## その他
 
-その他の本サービスに係る特記すべき事項を以下に示す。
+その他の本機能に係る特記すべき事項を以下に示す。
+
+### システム基盤とのインタフェース
 
 なし。
+
+### 利用するDBテーブル

@@ -15,7 +15,7 @@ JWTの署名・有効期限・issuer等の検証は本機能では行わない�
 - 本機能はクレームの取得のみを行う。クレームの変更・追加・再署名は行わない。
 - 本機能は認可判定（ロール・権限の判定）を行わない。権限の判定は、業務APが、DBの権限・対象データの属性に基づいて行う（FW_J_BACKEND_15 に従う）。
 - ユーザ識別子（`sub`）、ユーザ名（`cognito:username`）、メールアドレスなどの標準的な項目は、FW_J_BACKEND_15 の `KenpoAppAuthenticationHolder.getAuthContext()` を優先して使用する。本機能は、認証・認可コンテキストに含まれない業務固有のクレーム（例：`custom:`属性）を取得する場合に使用する。
-- IDトークンのクレームは、ログイン時点の内容である。セッションが有効な間は、Cognito側でユーザの属性が変更されても、更新されない。
+- IDトークンのクレームは、ログイン時点の内容である。セッションが有効な間は、Cognito側でユーザの属性が変更されても、更新されない。更新されたユーザ属性を利用する場合は再ログインが必要となる。
 
 ### API一覧
 
@@ -45,41 +45,51 @@ JWTの署名・有効期限・issuer等の検証は本機能では行わない�
 
 - コンポーネント図
 
-  ```mermaid
-  flowchart LR
-      subgraph BIZ["業務ロジック"]
-          Svc("（業務コンポーネント）"):::biz
-      end
+    ```mermaid
+    flowchart LR
+        classDef lib fill:#d9d9d9,stroke:#000000
+        classDef impl fill:#ffc000,stroke:#000000
+        classDef biz fill:#a9d18e,stroke:#000000
 
-      subgraph FW["ソフトウェアフレームワーク機能（FW_J_BACKEND_23）"]
-          Utils["JwtClaimUtils"]:::impl
-      end
+        subgraph MAIN[" "]
+            direction LR
+            Svc("（業務コンポーネント）"):::biz
 
-      subgraph FW15["ソフトウェアフレームワーク機能（FW_J_BACKEND_15）"]
-          OidcUser["KenpoAppCognitoOidcUser"]:::impl
-          Session["セッション（共有データストア）"]:::impl
-      end
+            subgraph FW["FW_J_BACKEND_23"]
+                Utils["JwtClaimUtils"]:::impl
+            end
 
-      subgraph LIB["外部から提供されているライブラリ"]
-          Ctx["SecurityContextHolder"]:::lib
-          AuthToken["OAuth2AuthenticationToken"]:::lib
-          OidcUserIf["OidcUser"]:::lib
-          IdToken["OidcIdToken"]:::lib
-      end
+            subgraph FW15["FW_J_BACKEND_15"]
+                OidcUser["KenpoAppCognitoOidcUser"]:::impl
+                Session["セッション（共有データストア）"]:::impl
+            end
 
-      Svc --> Utils
-      Utils --> Ctx
-      Ctx -->|"現在の認証情報"| AuthToken
-      Session -.->|"復元"| Ctx
-      AuthToken --> OidcUserIf
-      OidcUser -.->|"実装"| OidcUserIf
-      OidcUserIf --> IdToken
-      Utils -->|"クレームを取得"| IdToken
+                Ctx["SecurityContextHolder"]:::lib
+                AuthToken["OAuth2AuthenticationToken"]:::lib
+                OidcUserIf["OidcUser"]:::lib
+                IdToken["OidcIdToken"]:::lib
 
-      classDef lib fill:#d9d9d9,stroke:#000000
-      classDef impl fill:#ffc000,stroke:#000000
-      classDef biz fill:#a9d18e,stroke:#000000
-  ```
+            Svc --> Utils
+            Utils --> Ctx
+            Ctx -->|"現在の認証情報"| AuthToken
+            Session -.->|"復元"| Ctx
+            AuthToken --> OidcUserIf
+            OidcUser -.->|"実装"| OidcUserIf
+            OidcUserIf --> IdToken
+            Utils -->|"クレームを取得"| IdToken
+        end
+
+        subgraph LEGEND["凡例"]
+            direction LR
+            L1["ソフトウェアフレームワーク（ライブラリ利用）"]:::lib
+            L2["ソフトウェアフレームワーク（実装）"]:::impl
+            L3["業務コンポーネント（実装）"]:::biz
+        end
+
+        MAIN ~~~ LEGEND
+        classDef invisible fill:transparent,stroke:transparent,color:transparent;
+        class MAIN invisible
+    ```
 
 - コンポーネント一覧
 
@@ -160,7 +170,7 @@ JWTの署名・有効期限・issuer等の検証は本機能では行わない�
 | 例外クラス | 発生条件 | 扱い・補足 |
 | --- | --- | --- |
 | IllegalArgumentException | `claimName`が`null`または空文字の場合。 | 呼び出し側の誤りとして扱う。 |
-| IllegalStateException | 値が`String`以外の場合。 | クレームの型はトークン仕様と不整合のため、「FW_J_BACKEND_06 集約例外ハンドリング」に従って扱う。 |
+| IllegalStateException | 値が`String`以外の場合。 | クレームの型はトークン仕様と不整合のため、「FW_J_BACKEND_06 集約例外ハンドリング」に従う。 |
 
 ##### JwtClaimUtils.getClaimAsStringList(String claimName)メソッド
 

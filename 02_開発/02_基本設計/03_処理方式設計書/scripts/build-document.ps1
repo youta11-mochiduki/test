@@ -81,7 +81,7 @@ foreach ($line in Get-Content -LiteralPath $markdownPath -Encoding UTF8) {
         throw "Invalid worksheet name '$sheetName' at line $lineNumber in $markdownPath"
     }
     if (-not $groups.Contains($sheetName)) { $groups[$sheetName] = [System.Collections.Generic.List[object]]::new() }
-    $cells[0] = [double]($groups[$sheetName].Count + 1)
+    $cells[0] = [double]$cells[0]
     $groups[$sheetName].Add($cells)
 }
 if ($groups.Count -eq 0) { throw "No feature rows found in $markdownPath" }

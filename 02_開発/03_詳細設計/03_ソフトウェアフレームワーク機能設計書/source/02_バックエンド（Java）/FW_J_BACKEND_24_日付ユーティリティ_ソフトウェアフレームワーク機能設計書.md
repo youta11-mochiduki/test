@@ -15,13 +15,13 @@
 | 西暦→和暦変換 | DateUtils.toJapaneseDateStr(String gregorianDateStr, String gregorianDateFormat, String japaneseDateFormat)メソッド | 指定の形式の西暦文字列から指定の形式の和暦文字列へ変換する。 |
 | 西暦→和暦変換 | DateUtils.toJapaneseDateStr(LocalDate gregorianDate, String japaneseDateFormat)メソッド | 日付オブジェクトを指定の形式の和暦文字列へ変換する。 |
 | 西暦→和暦変換 | DateUtils.toJapaneseDateStr(LocalDate gregorianDate)メソッド | 日付オブジェクトをデフォルトの形式（“Gy年M月d日”）の和暦文字列へ変換する。 |
-| 西暦→和暦変換 | DateUtils.toEraCodeDateYMDStr(LocalDate gregorianDate)メソッド | 日付オブジェクトを年号コード含む和暦文字列7文字へ変換する(※) |
-| 西暦→和暦変換 | DateUtils.toEraCodeDateYMStr(LocalDate gregorianDate)メソッド | 日付オブジェクトを年号コード含む和暦文字列5文字へ変換する(※) |
+| 西暦→和暦変換 | DateUtils.toEraCodeDateYMDStr(LocalDate gregorianDate)メソッド | 日付オブジェクトを年号コード含む和暦文字列7文字へ変換する。(※) |
+| 西暦→和暦変換 | DateUtils.toEraCodeDateYMStr(LocalDate gregorianDate)メソッド | 日付オブジェクトを年号コード含む和暦文字列5文字へ変換する。(※) |
 | 和暦→西暦変換 | DateUtils.toGregorianDateStr(String japaneseDateStr, String japaneseDateFormat, String gregorianDateFormat)メソッド | 指定の形式の和暦日付文字列から指定の形式の西暦文字列へ変換する。 |
 | 和暦→西暦変換 | DateUtils.toGregorianDate(String japaneseDateStr, String japaneseDateFormatメソッド) | APでそのまま日付として扱えるよう、指定の形式の和暦日付文字列から日付オブジェクトへ変換する。 |
 | 和暦→西暦変換 | DateUtils.toGregorianDate(String japaneseDateStr) | APでそのまま日付として扱えるよう、デフォルトの形式（“Gy年M月d日”）の和暦日付文字列から日付オブジェクトへ変換する。 |
-| 和暦→西暦変換 | DateUtils.toGregorianDateFromEraCodeYMDStr(String japaneseDateStr)メソッド | 年号コード含む和暦文字列7文字を日付オブジェクトへ変換する(※) |
-| 和暦→西暦変換 | DateUtils.toGregorianDateFromEraCodeYMStr(String japaneseDateStr)メソッド | 年号コード含む和暦文字列5文字を日付オブジェクトへ変換する(※) |
+| 和暦→西暦変換 | DateUtils.toGregorianDateFromEraCodeYMDStr(String japaneseDateStr)メソッド | 年号コード含む和暦文字列7文字を日付オブジェクトへ変換する。(※) |
+| 和暦→西暦変換 | DateUtils.toGregorianDateFromEraCodeYMStr(String japaneseDateStr)メソッド | 年号コード含む和暦文字列5文字を日付オブジェクトへ変換する。(※) |
 
 ※年号コード含む和暦文字列とは、以下で構成される文字列を指す。
 

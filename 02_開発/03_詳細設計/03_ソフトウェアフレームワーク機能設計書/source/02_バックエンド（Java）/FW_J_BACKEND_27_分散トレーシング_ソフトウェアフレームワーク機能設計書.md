@@ -63,16 +63,14 @@ X-Rayへのトレースデータの送信は、AWS Distro for OpenTelemetry（�
 
 分散トレーシング用のTraceIDおよびSpanIDを含むログを出力するため、Micrometer TracingおよびSpring Boot Actuatorを使用し、これを実現する。
 
-トレースを収集して視覚化するには、トレースバックエンドとしてZipkinやOpenTelemetryが利用されるが、本システムではAWSのX-Rayを使用するため、これらのトレースバックエンドは利用しない。Micrometer Tracingによるトレース情報は、あくまでログのトレース用途として使用する。
-
-X-Rayへのトレースの送信については、[トレースデータの送信](#トレースデータの送信)を参照のこと。
+トレースデータの視覚化には、AWSのX-Rayを使用する。\
+X-Rayへのトレースデータの送信については、[トレースデータの送信](#トレースデータの送信)を参照のこと。
 
 #### トレースの伝搬
 
 サービス間のトレースの伝搬について、B3プロトコルまたはW3C Trace Contextの規約に則り、HTTPヘッダーにTraceIDやSpanIDを含めることにより、これらが伝搬される。
 
 Micrometer Tracingのデフォルト設定では、W3C Trace Contextが使用される。
-
 W3C Trace Contextでは、HTTPヘッダー内のtraceparentにTraceIDおよびSpanIDが含まれる。
 
 これらはMicrometer Tracingを使用することにより自動的に伝搬することが可能となるが、本機能が利用できない場合、別途、W3C Trace Contextに対応したトレーシングライブラリを使用することにより、本機能を利用したアプリケーションとの連携が行える。
@@ -83,7 +81,7 @@ W3C Trace Contextでは、HTTPヘッダー内のtraceparentにTraceIDおよびSp
 
 本システム内のアプリケーションにリクエストを送信する際、分散トレーシングを実現するために、HTTPヘッダーにTraceIDおよびSpanIDを含める必要がある。
 
-しかし、ソフトウェアフレームワークが提供する「FW_J_COMMON_11 HTTPクライアント」を利用することで、利用者がこれらの設定を意識することなくトレーシングが自動的に行われる。
+ソフトウェアフレームワークが提供する「FW_J_COMMON_11 HTTPクライアント」を利用することで、利用者がこれらの設定を意識することなくトレーシングが自動的に行われる。
 
 #### トレースデータの送信
 
@@ -93,32 +91,24 @@ Amazon ECSでADOTを使用する場合、アプリケーション用のコンテ
 
 設定内容については、[システム基盤とのインタフェース](#システム基盤とのインタフェース)を参照されたい。
 
-![](images/FW_J_COMMON_29/image1.png)
-
-*Mermaid版（元画像を手作業で再現した参考図。）:*
-
 ```mermaid
-flowchart LR
+flowchart
     subgraph AWS["AWS Cloud"]
-        subgraph ECS["ECS"]
-            subgraph Service["ECS Service"]
-                subgraph Task["ECS Task"]
-                    agent("ADOT Auto-Instrumentation Java Agent")
-                    app["app-container"]
-                    adot["aws-adot-container"]
-                end
+        subgraph Task["ECS Task"]
+            subgraph app["app-container"]
+                agent(["ADOT<br>Auto-Instrumentation<br>Java Agent"])
             end
+            adot["aws-adot-container"]
         end
         xray["X-Ray"]
     end
-    agent -.->|java agentとして利用| app
-    app -->|トレースデータ| adot
+    agent -->|トレースデータ| adot
     adot -->|トレースデータ| xray
 ```
 
 デフォルトでは、X-Rayのトレースデータだけでなく、CloudWatchへメトリクスデータが転送される。
 
-本機能では現時点での必要性がないことから、X-Rayのみとしてメトリクスの転送は使用しないように無効化する。
+本機能では、ADOT（Java Agent）経由のメトリクスの転送は使用しないように無効化する。アプリケーションのメトリクスをCloudWatchへ送信する仕組みは、「FW_J_BACKEND_32 メトリクス転送」に定める。
 
 ## 機能詳細
 
@@ -128,12 +118,10 @@ flowchart LR
 
 ### プロパティ／環境変数
 
-本機能で使用するプロパティについて、「FW_J_COMMON_08 プロパティ管理」の機能を利用し、Spring Bootのプロパティにより設定する。
-
+本機能で使用するプロパティについて、「FW_J_BACKEND_11 プロパティ管理」の機能を利用し、Spring Bootのプロパティにより設定する。\
 設定項目を以下に示す。
 
-なお、このほかにも、Spring Bootのトレースに関するプロパティを利用可能である。
-
+なお、このほかにも、Spring Bootのトレースに関するプロパティを利用可能である。\
 下表に記載している以外のプロパティについては[Spring Bootの公式ドキュメント](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)を参照されたい。
 
 | プロパティ名称 | 必須 | 設定値 | デフォルト値 | 備考 |
@@ -150,8 +138,7 @@ management:
         enabled: false
 ```
 
-本機能で利用する環境変数は、Dockerfileまたはタスク定義にて設定する。
-
+本機能で利用する環境変数は、Dockerfileまたはタスク定義にて設定可能だが、
 変更の容易性の為、環境変数をタスク定義で設定する方針とする。
 
 環境変数の詳細は[アプリケーションコンテナの設定](#アプリケーションコンテナの設定)を参照されたい。
@@ -160,16 +147,14 @@ management:
 
 ### ログ出力
 
-「FW_J_COMMON_06 ロギング」を利用することにより、分散トレーシングに対応したログを出力することが可能となる。
-
+「FW_J_COMMON_06 ロギング」を利用することにより、分散トレーシングに対応したログを出力することが可能となる。\
 ロギング機能の利用方法は「FW_J_COMMON_06 ロギング」の設計書を確認のこと。
 
 ### Java Agentの有効化
 
 Dockerfileにて設定を記載することで本機能が有効となる。
 
-通常は、サンプルAPの各プロジェクトに含まれるDockerfileを利用すればよいが、参考として以下に設定方法を示す。
-
+通常は、サンプルAPの各プロジェクトに含まれるDockerfileを利用すればよいが、参考として以下に設定方法を示す。\
 詳細は[公式ドキュメントのDockerでのエージェントの実行方法](https://aws-otel.github.io/docs/getting-started/java-sdk/auto-instr#running-the-agent-in-docker)を参照されたい。
 
 aws-opentelemetry-agent.jarを取得する記載例（最新版を取得する場合）を以下に示す。
@@ -188,13 +173,13 @@ ADD https://github.com/aws-observability/aws-otel-java-instrumentation/releases/
 
 - javaagentオプションの指定
 
-ADOTのエージェントを有効化し自動計測するには、Javaコマンド実行時に-javaagentオプションを指定する。
+  ADOTのエージェントを有効化し自動計測するには、Javaコマンド実行時に-javaagentオプションを指定する。
 
-なお、本システムでは、JAVA_TOOL_OPTIONS環境変数の値は、SSMパラメータストアを用いて外部から設定できるようにする利用方法を想定しているが、ECSタスク定義やAWS Batchジョブ定義でのJAVA_TOOL_OPTIONS環境変数に含めることで、ADOTのエージェントの有効化をAPの外側から設定できる。
+  なお、本システムでは、JAVA_TOOL_OPTIONS環境変数の値は、SSMパラメータストアを用いて外部から設定できるようにする利用方法を想定しているが、ECSタスク定義やAWS Batchジョブ定義でのJAVA_TOOL_OPTIONS環境変数に含めることで、ADOTのエージェントの有効化をAPの外側から設定できる。
 
-```text
-JAVA_TOOL_OPTIONS=-javaagent:/opt/aws-opentelemetry-agent.jar
-```
+  ```text
+  JAVA_TOOL_OPTIONS=-javaagent:/opt/aws-opentelemetry-agent.jar
+  ```
 
 ## その他
 
@@ -203,17 +188,14 @@ JAVA_TOOL_OPTIONS=-javaagent:/opt/aws-opentelemetry-agent.jar
 #### ADOT Collectorコンテナの設定
 
 ECSとX-Rayを連携するため、ADOT Collectorをサイドカーコンテナとして起動する。
-
 ADOT Collectorを使用するためのタスク定義やIAMポリシーの設定が必要となる。
 
 ADOT CollectorのDockerイメージの取得、タスク定義でのADOTのサイドカーコンテナの設定、IAMの設定は、[ADOT Collectorの設定方法](https://aws-otel.github.io/docs/setup/ecs)を参照し、システム基盤Gの主導で行う。
 
-また、タスク定義の内容については、[ECS CloudFormationテンプレート](https://aws-otel.github.io/docs/setup/ecs/cfn-for-ecs-fargate)を参考にできる。
-
+また、タスク定義の内容については、[ECS CloudFormationテンプレート](https://aws-otel.github.io/docs/setup/ecs/cfn-for-ecs-fargate)を参考にできる。\
 なお、タスク定義中のコンテナ定義の「Command」プロパティで、--configを指定しADOT Collectorの既定の動作設定ファイルを選択できる。
 
-通常、デフォルト向けに使用する「/etc/ecs/ecs-default-config.yaml」を指定すると、Agentから送信されたX-RayのトレースとCloudWatchメトリックスを収集し転送する。
-
+通常、デフォルト向けに使用する「/etc/ecs/ecs-default-config.yaml」を指定すると、Agentから送信されたX-RayのトレースとCloudWatchメトリックスを収集し転送する。\
 本システムでは、X-Rayのみを対象とするため、「/etc/ecs/ecs-xray.yaml」を設定する。
 
 CloudFormationの設定例（抜粋）を以下に示す。
@@ -231,17 +213,16 @@ XXXServiceECSTaskDefinition:
 
 #### アプリケーションコンテナのDockerfileの設定
 
-アプリケーションコンテナ側で動作するJava Agentの設定をOS環境変数で設定する。
-
+アプリケーションコンテナ側で動作するJava Agentの設定をOS環境変数で設定する。\
 ECSタスク定義やAWS Batchのジョブ定義のOS環境変数でも設定することが可能であるが、通常、変更不要の為、Dockerfile内のOS環境変数で設定する。
 
 以下に設定する必要のあるOS環境変数を示す。
 
 - OTEL_PROPAGATORS
 
-プロパゲーター（伝搬方法）を指定する。
+  プロパゲーター（伝搬方法）を指定する。「xray」のみを指定する設定とする。
 
-「xray」のみを指定する設定とする。
+設定例：
 
 ```text
 OTEL_PROPAGATORS=xray
@@ -249,23 +230,22 @@ OTEL_PROPAGATORS=xray
 
 #### アプリケーションコンテナの設定
 
-アプリケーションコンテナ側で動作するJava Agentの設定をOS環境変数で設定する。
-
+アプリケーションコンテナ側で動作するJava Agentの設定をOS環境変数で設定する。\
 アプリケーションのDockerfile内でも設定することが可能であるが、変更の容易性の為、ECSタスク定義やAWS Batchのジョブ定義のOS環境変数で設定する。
 
 以下に設定する必要のあるOS環境変数を示す。
 
 - OTEL_RESOURCE_ATTRIBUTES
 
-サービス名および名前空間名を指定する。「service.name=サービス名（AP名等指定）,service.namespace=名前空間名」で指定する。
+  サービス名および名前空間名を指定する。「service.name=サービス名（AP名等指定）,service.namespace=名前空間名」で指定する。
 
 - OTEL_LOGS_EXPORTER
 
-ログのエクスポート先を指定する。本機能ではログの転送を使用しないため、「none」を指定する。
+  ログのエクスポート先を指定する。本機能ではログの転送を使用しないため、「none」を指定する。
 
 - OTEL_METRICS_EXPORTER
 
-メトリクスのエクスポート先を指定する。本機能ではメトリクスの転送を使用しないため、「none」を指定する。
+  メトリクスのエクスポート先を指定する。本機能ではADOT経由のメトリクスの転送を使用しないため、「none」を指定する。なお、アプリケーションのメトリクスのCloudWatchへの送信は「FW_J_BACKEND_32 メトリクス転送」に定める。
 
 設定例：
 
