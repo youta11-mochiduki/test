@@ -41,10 +41,7 @@ foreach ($field in $coverValues.Keys) {
         foreach ($close in '}', '｝') { $tokens["$open$field$close"] = $coverValues[$field] }
     }
 }
-$labels = @{}
-foreach ($label in $config.headerBandLabelFields.PSObject.Properties) {
-    $labels[$label.Name] = [string]$revisions[-1].($label.Value)
-}
+$labels = Get-RevisionHeaderValues -RevisionHistory $revisions
 
 $markdownPath = Join-Path $sourceRoot "$title.md"
 $groups = [ordered]@{}
@@ -102,7 +99,6 @@ function Write-FeatureTable {
         $column = $columns[$Headers[$i]]
         $anchor = $Sheet.Range($Sheet.Cells($startRow, $column.StartCol), $Sheet.Cells($endRow, $column.StartCol))
         $anchor.NumberFormat = if ($Headers[$i] -eq 'No') { '0' } else { '@' }
-        $anchor.WrapText = $true
         $values = [object[,]]::new($Rows.Count, 1)
         for ($r = 0; $r -lt $Rows.Count; $r++) { $values[$r, 0] = $Rows[$r][$i] }
         $anchor.GetType().InvokeMember('Value2', [Reflection.BindingFlags]::SetProperty, $null, $anchor, [object[]](,$values)) | Out-Null

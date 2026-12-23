@@ -30,6 +30,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\build-document.ps1" -Docu
 
 入力として、`source`配下の対象Markdownと`document-metadata.json`、`templates\00_共通`の共通ブック、対象文書のテンプレートを使用します。共通ブックの表紙・改版履歴シートに対象文書テンプレートのシートを加え、JSONと同じ名前のメタデータ項目およびMarkdownの表を反映します。`version`はトップレベルに値がない場合、`revisionHistory`の最新バージョンを使用します。`documentSubtitle`はメタデータに値がない場合、空欄になります。
 
+Excelの改版履歴シートおよび各シートのヘッダーでは、`revisionHistory`の先頭行の`author`と`date`を作成者・作成日に、最終行の`author`と`date`を更新者・更新日に使用します。履歴は古い順に記載してください。表紙の日付は従来どおりメタデータのトップレベルの`date`を使用します。
+
+改版履歴や一覧・明細表でテンプレートの行数を超える場合、追加行には先頭データ行の配置・折り返しなどの書式を引き継ぎます。テンプレートに用意済みの行は、それぞれの書式を使用します。
+
 出力例は `01_基本設計書\02_業務一覧\業務一覧.xlsx` です。ビルドはテンプレートファイルを変更しません。生成対象は、設定に登録され、対応するExcelテンプレート、Markdown、メタデータが揃った文書です。
 
 業務一覧の旧見出し `業務大分類` はテンプレートの `業務大分類名` に転記します。機能一覧のMarkdownでは `業務ID` の次に `業務名` 列を置き、業務一覧の同じIDの名称を記載します。旧形式で列がない場合は、ビルド時に警告を出して空欄にします。
@@ -156,7 +160,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\build-business-flow-diagr
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\build-business-flow-diagrams.ps1" -BusinessCategory "A","B"
 ```
 
-既存ファイルを置き換える場合は`-Force`を指定します。出力先は`04_業務フロー図\<業務大分類ID_業務大分類名>_業務フロー図.xlsx`です。
+既存ファイルを置き換える場合は`-Force`を指定します。出力先は`04_業務フロー図\<業務大分類ID_業務大分類名>_業務フロー図.xlsx`です。既存のブックを開いたまま別のフォルダーに生成するには、`-OutputDir`で出力先フォルダーを指定します。
 
 再生成前に、出力先の対象ExcelファイルをMicrosoft Excelで閉じてください。Excelで開いたままの場合、上書き時にファイルロックエラーになります。
 

@@ -1,6 +1,7 @@
 ﻿param(
     [string[]]$BusinessCategory,
-    [switch]$Force
+    [switch]$Force,
+    [string]$OutputDir
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,7 +17,11 @@ $templateRoot = Join-Path $PSScriptRoot 'templates'
 $commonTemplatePath = Join-Path $templateRoot '00_共通\共通.xlsx'
 $flowTemplatePath = Join-Path $templateRoot '04_業務フロー図\業務フロー図_Z_XXX.xlsx'
 $conversionConfigPath = Join-Path $PSScriptRoot 'md2xlsx\config\document-targets.json'
-$outputDirectory = Join-Path $documentRoot '04_業務フロー図'
+$outputDirectory = if ($OutputDir) {
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
+} else {
+    Join-Path $documentRoot '04_業務フロー図'
+}
 
 function Get-MetadataPath {
     param([string]$Directory)
@@ -462,14 +467,7 @@ try {
             }
 
             $latestRevision = $inputItem.RevisionHistory[-1]
-            $headerValues = @{}
-            foreach ($property in $conversionConfig.headerBandLabelFields.PSObject.Properties) {
-                $field = [string]$property.Value
-                if (-not $latestRevision.PSObject.Properties[$field]) {
-                    throw "Latest revision history entry is missing the '$field' field."
-                }
-                $headerValues[[string]$property.Name] = [string]$latestRevision.$field
-            }
+            $headerValues = Get-RevisionHeaderValues -RevisionHistory $inputItem.RevisionHistory
 
             $coverValues = @{}
             foreach ($property in $inputItem.Metadata.PSObject.Properties) {

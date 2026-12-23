@@ -63,7 +63,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant App as けんぽアプリ
-    participant Push as プッシュ通知配信サービス（FCM）
+    participant Push as 通知配信サービス（FCM）
     participant Entry as API受付（API Gateway）
     participant API as APIサーバ（Lambda）
     participant DB as データベース
@@ -89,7 +89,7 @@ sequenceDiagram
     deactivate App
 ```
 
-ログアウト・アプリユーザ切替時は旧アプリユーザと通知先識別子の紐付けを解除する。お知らせの詳細は4.4.3のAPIでアプリユーザごとの閲覧可否を確認する。
+ログアウト・アプリユーザ切替時は旧アプリユーザと通知先識別子の紐付けを解除する。解除は旧アプリユーザの認証が有効な間に要求し、解除に失敗した場合は失敗を通知・記録し、解除完了を確認できない状態を成功扱いしない。お知らせの詳細は4.4.2のAPIでアプリユーザごとの閲覧可否を確認する。
 
 お知らせ公開処理（Go/Lambda）を1分間隔で実行し、配信予定日時に達した承認済のお知らせを取得して配信済へ更新する。公開したお知らせのうちPush通知対象について、お知らせIDを含むメッセージを1件ずつ、共通のPush通知用SQSキューへ登録する。7.1「トランザクション管理」に従い、DBのコミット直前にキューへ送信し、配信済への更新と受付情報（お知らせIDとSQSメッセージIDの組）の登録を同一のDBトランザクションで確定する。キューへの登録に失敗した場合は、配信済への更新を含めてロールバックし、次回の公開処理で再度対象とする。
 
@@ -136,7 +136,7 @@ sequenceDiagram
     participant ESM as イベントソースマッピング（AWS管理）
     participant Worker as Push通知処理（Go/Lambda）
     participant DB as データベース
-    participant Push as プッシュ通知配信サービス（FCM）
+    participant Push as 通知配信サービス（FCM）
     participant Mobile as モバイル端末
 
     activate ESM

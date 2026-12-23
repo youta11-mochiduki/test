@@ -174,14 +174,7 @@ if ($revisionColumnOrder.Count -ne $revisionHistoryHeaders.Count) {
 }
 
 $revisionRows = ConvertTo-RevisionRows -RevisionHistory $revisionHistory -ColumnOrder $revisionColumnOrder
-$labelValueMap = @{}
-foreach ($property in $conversionConfig.headerBandLabelFields.PSObject.Properties) {
-    $field = [string]$property.Value
-    if (-not $latestRevision.PSObject.Properties[$field]) {
-        throw "Latest revision history entry is missing the '$field' field."
-    }
-    $labelValueMap[[string]$property.Name] = [string]$latestRevision.$field
-}
+$labelValueMap = Get-RevisionHeaderValues -RevisionHistory $revisionHistory
 
 $coverValues = @{}
 foreach ($property in $metadata.PSObject.Properties) {

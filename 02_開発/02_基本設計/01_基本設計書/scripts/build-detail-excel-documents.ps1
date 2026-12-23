@@ -82,14 +82,14 @@ function Set-DesignSectionText {
 }
 
 function Set-DesignText {
-    param($Sheet, [string]$Address, [string]$Text, [switch]$PreserveHeight, [switch]$PreserveLayout)
+    param($Sheet, [string]$Address, [string]$Text, [switch]$PreserveHeight, [switch]$PreserveLayout, [switch]$UseTemplateWrap)
 
     $cell = $Sheet.Range($Address)
     $cell.NumberFormat = '@'
     $cell.Value2 = $Text
     if ($PreserveLayout) { return }
-    $cell.WrapText = $true
-    if ($PreserveHeight -or -not $Text) { return }
+    if (-not $UseTemplateWrap) { $cell.WrapText = $true }
+    if ($PreserveHeight -or -not $Text -or -not $cell.WrapText) { return }
     $area = $cell.MergeArea
     $needed = Get-DesignTextHeight $area $cell.Font.Size $Text
     if ($needed -gt $area.Height) {
@@ -105,13 +105,7 @@ function Set-DesignTable {
 
     $extra = [Math]::Max(0, $Records.Count - $Capacity)
     if ($extra) {
-        $seed = $Start + $Capacity - 1
-        [void]$Sheet.Rows.Item("${seed}:$($seed + $extra - 1)").Insert(-4121)
-        $original = $seed + $extra
-        for ($row = $seed; $row -lt $original; $row++) {
-            [void]$Sheet.Range("A${original}:BQ${original}").Copy($Sheet.Range("A${row}:BQ${row}"))
-            $Sheet.Rows.Item($row).RowHeight = $Sheet.Rows.Item($original).RowHeight
-        }
+        Add-TemplateTableRows $Sheet $Start ($Start + $Capacity - 1) $extra ($Sheet.Range('BQ1').Column)
     }
     $blanks = @(for ($i = 0; $i -lt [Math]::Max($Records.Count, $Capacity); $i++) {
         $row = $Start + $i
@@ -121,7 +115,7 @@ function Set-DesignTable {
             if ($key -eq '論理名' -and $i -lt $Records.Count -and $Records[$i]['__LogicalNamePath']) {
                 $address = Set-ItemLogicalNameCell $Sheet $row $Records[$i]['__LogicalNamePath'].Count
             }
-            Set-DesignText $Sheet $address $value -PreserveLayout:($key -eq '論理名' -and -not $Sheet.Range($address).MergeCells)
+            Set-DesignText $Sheet $address $value -UseTemplateWrap -PreserveLayout:($key -eq '論理名' -and -not $Sheet.Range($address).MergeCells)
             if ($key -notin $OptionalColumns -and (
                 ($i -eq 0 -and $Records.Count -eq 0) -or
                 ($i -lt $Records.Count -and [string]::IsNullOrWhiteSpace($value)))) {

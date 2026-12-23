@@ -528,13 +528,7 @@ function Set-WorkbookMetadata {
         throw 'The common workbook must include cover and revision-history worksheets.'
     }
     $revisionHistory = @($Metadata.revisionHistory)
-    $latestRevision = $revisionHistory[-1]
-    $headerBandLabels = @{
-        '作成者' = [string]$latestRevision.author
-        '作成日' = [string]$Metadata.date
-        '更新者' = [string]$latestRevision.author
-        '更新日' = [string]$Metadata.date
-    }
+    $headerBandLabels = Get-RevisionHeaderValues -RevisionHistory $revisionHistory
     $revisionConfig = Get-Content -LiteralPath $conversionConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $revisionRows = ConvertTo-RevisionRows -RevisionHistory $revisionHistory -ColumnOrder @($revisionConfig.revisionHistoryColumnOrder)
     $cover = $Workbook.Worksheets.Item(1)
@@ -607,13 +601,7 @@ function New-TableListWorkbook {
         $sourceWorkbook.Close($false)
         $sourceWorkbook = $null
 
-        $revision = @($Metadata.revisionHistory)[-1]
-        Set-HeaderBandValues -Worksheet $bodySheet -LabelValueMap @{
-            '作成者' = [string]$revision.author
-            '作成日' = [string]$Metadata.date
-            '更新者' = [string]$revision.author
-            '更新日' = [string]$Metadata.date
-        }
+        Set-HeaderBandValues -Worksheet $bodySheet -LabelValueMap (Get-RevisionHeaderValues -RevisionHistory @($Metadata.revisionHistory))
         $headers = @('No', 'サブジェクトエリアID', 'テーブルID', 'テーブル論理名', 'テーブル物理名', '種別', '説明', '初期レコード有無', '保存期間', 'データ削除条件')
         $headerRow = Find-HeaderRowNumber -Worksheet $bodySheet -Headers $headers
         $columnMap = Get-HeaderColumnMap -Worksheet $bodySheet -HeaderRow $headerRow -Headers $headers
@@ -664,7 +652,7 @@ function New-ErWorkbook {
     try {
         $workbook = Open-CommonWorkbook -Excel $Excel -Metadata $Metadata -Subtitle ([string]$Metadata.documentSubtitle) -TemporaryPath $TemporaryPath
         $sourceWorkbook = $Excel.Workbooks.Open($TemplatePath, 0, $true)
-        $revision = @($Metadata.revisionHistory)[-1]
+        $headerValues = Get-RevisionHeaderValues -RevisionHistory @($Metadata.revisionHistory)
         foreach ($diagram in @(
             [pscustomobject]@{
                 TemplateName = 'ER図（論理）'
@@ -684,12 +672,7 @@ function New-ErWorkbook {
             $sheet = $workbook.Worksheets.Item($workbook.Worksheets.Count)
             $sheet.Name = $diagram.OutputName
             Write-Verbose "Setting header values on '$($diagram.OutputName)'."
-            Set-HeaderBandValues -Worksheet $sheet -LabelValueMap @{
-                '作成者' = [string]$revision.author
-                '作成日' = [string]$Metadata.date
-                '更新者' = [string]$revision.author
-                '更新日' = [string]$Metadata.date
-            }
+            Set-HeaderBandValues -Worksheet $sheet -LabelValueMap $headerValues
             $printAreaAddress = $sheet.PageSetup.PrintArea
             if ([string]::IsNullOrWhiteSpace($printAreaAddress)) {
                 throw "Print area is missing from the ER template sheet '$($diagram.TemplateName)'."
@@ -872,13 +855,7 @@ function New-TableDefinitionIndexWorksheet {
     $revisionSheet = $Workbook.Worksheets.Item(2)
     [void]$TemplateSheet.Copy([System.Type]::Missing, $revisionSheet)
     $sheet = Get-WorksheetByName -Workbook $Workbook -Name $TemplateSheet.Name
-    $revision = @($Metadata.revisionHistory)[-1]
-    Set-HeaderBandValues -Worksheet $sheet -LabelValueMap @{
-        '作成者' = [string]$revision.author
-        '作成日' = [string]$Metadata.date
-        '更新者' = [string]$revision.author
-        '更新日' = [string]$Metadata.date
-    }
+    Set-HeaderBandValues -Worksheet $sheet -LabelValueMap (Get-RevisionHeaderValues -RevisionHistory @($Metadata.revisionHistory))
     $headers = @('No', 'サブジェクトエリアID', 'テーブルID', 'テーブル論理名', 'テーブル物理名')
     $headerRow = Find-HeaderRowNumber -Worksheet $sheet -Headers $headers
     $columnMap = Get-HeaderColumnMap -Worksheet $sheet -HeaderRow $headerRow -Headers $headers
@@ -938,13 +915,7 @@ function Add-TableDefinitionWorksheet {
     [void]$TemplateSheet.Copy([System.Type]::Missing, $lastSheet)
     $sheet = $Workbook.Worksheets.Item($Workbook.Worksheets.Count)
     $sheet.Name = $tableId
-    $revision = @($Metadata.revisionHistory)[-1]
-    Set-HeaderBandValues -Worksheet $sheet -LabelValueMap @{
-        '作成者' = [string]$revision.author
-        '作成日' = [string]$Metadata.date
-        '更新者' = [string]$revision.author
-        '更新日' = [string]$Metadata.date
-    }
+    Set-HeaderBandValues -Worksheet $sheet -LabelValueMap (Get-RevisionHeaderValues -RevisionHistory @($Metadata.revisionHistory))
     $subjectAreaId = Get-ModelValue $Table.Note 'subjectAreaId' 'subject_area_id' 'TBD'
     $subjectArea = @($SubjectAreas | Where-Object Id -eq $subjectAreaId)
     if ($subjectArea.Count -ne 1) {
@@ -971,6 +942,7 @@ function Add-TableDefinitionWorksheet {
     for ($rowNumber = $firstDataRow + 1; $rowNumber -lt $firstDataRow + $Table.Columns.Count; $rowNumber++) {
         $destinationRow = $sheet.Range($sheet.Cells($rowNumber, 1), $sheet.Cells($rowNumber, 93))
         [void]$templateRow.Copy($destinationRow)
+        $destinationRow.EntireRow.RowHeight = $templateRow.EntireRow.RowHeight
     }
     $columns = @(1, 3, 11, 19, 21, 23, 25, 31, 37, 43, 49, 52, 55, 58, 61, 66, 71, 76, 78, 80, 85)
     for ($index = 0; $index -lt $Table.Columns.Count; $index++) {
@@ -1047,8 +1019,8 @@ function Add-TableDefinitionWorksheet {
             Set-MissingExcelContent $sheet $DbmlPath "$tableId / $($column.Name) / 説明" @($address)
         }
         $wrapColumns = @(
-            if ($operation -ne '-') { 80 }
-            if ($description.Length -gt 60) { 85 }
+            if ($operation -ne '-' -and $sheet.Cells($rowNumber, 80).WrapText) { 80 }
+            if ($description.Length -gt 60 -and $sheet.Cells($rowNumber, 85).WrapText) { 85 }
         )
         if ($wrapColumns.Count -gt 0) {
             Set-MergedRowHeight -Worksheet $sheet -RowNumber $rowNumber -AnchorColumns $wrapColumns

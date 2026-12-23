@@ -1,10 +1,4 @@
 {
-  "headerBandLabelFields": {
-    "作成者": "author",
-    "作成日": "date",
-    "更新者": "author",
-    "更新日": "date"
-  },
   "revisionHistoryColumnOrder": ["version", "date", "location", "reason", "author", "approver"],
   "revisionHistoryHeaders": ["版数", "制改訂日付", "変更箇所（例：項番、章項節）", "変更理由・変更内容", "変更者", "承認者"],
   "targets": [

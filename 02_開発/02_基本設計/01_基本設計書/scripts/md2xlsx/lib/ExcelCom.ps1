@@ -182,6 +182,40 @@ function Get-TemplateRowCapacity {
     return $capacity
 }
 
+function Add-TemplateTableRows {
+    param($Worksheet, [int]$DataStartRow, [int]$InsertAt, [int]$Count, [int]$LastColumn, [switch]$FormatsOnly)
+
+    $lastNewRow = $InsertAt + $Count - 1
+    $printAreaAddress = $Worksheet.PageSetup.PrintArea
+    $printStart = $null
+    if ($printAreaAddress) {
+        $printArea = $Worksheet.Range($printAreaAddress)
+        if ($printArea.Areas.Count -eq 1 -and ($printArea.Row + $printArea.Rows.Count -eq $InsertAt) -and
+            $printArea.Row -le $DataStartRow) {
+            $printStart = $printArea.Cells.Item(1, 1).Address()
+            $printLastCol = $printArea.Column + $printArea.Columns.Count - 1
+        }
+    }
+    [void]$Worksheet.Rows("${InsertAt}:$lastNewRow").Insert(-4121)
+    $sampleRow = if ($InsertAt -eq $DataStartRow) { $DataStartRow + $Count } else { $DataStartRow }
+    $sample = $Worksheet.Range($Worksheet.Cells($sampleRow, 1), $Worksheet.Cells($sampleRow, $LastColumn))
+    $height = $sample.EntireRow.RowHeight
+    for ($row = $InsertAt; $row -le $lastNewRow; $row++) {
+        $target = $Worksheet.Range($Worksheet.Cells($row, 1), $Worksheet.Cells($row, $LastColumn))
+        if ($FormatsOnly) {
+            [void]$sample.Copy()
+            [void]$target.PasteSpecial(-4122)
+        } else {
+            [void]$sample.Copy($target)
+        }
+        $target.EntireRow.RowHeight = $height
+    }
+    if ($FormatsOnly) { $Worksheet.Application.CutCopyMode = 0 }
+    if ($printStart) {
+        $Worksheet.PageSetup.PrintArea = $Worksheet.Range($Worksheet.Range($printStart), $Worksheet.Cells($lastNewRow, $printLastCol)).Address()
+    }
+}
+
 function Set-BodyTableData {
     <#
         Markdownテーブルの各行を、DataStartRow から開始してワークシートに
@@ -191,7 +225,7 @@ function Set-BodyTableData {
         列幅に合わせてセルを再度横方向に結合する（行をまたぐ縦方向の結合は
         この関数の戻り後に Merge-VerticalRepeatedCells が別途処理する）。
         テンプレートがあらかじめ用意している行数より多くの行が必要な場合は、
-        最後のテンプレート行をコピー/挿入して（書式のみ）容量を拡張する。
+        最初のテンプレート行の書式を使って容量を拡張する。
 
         行高さオートフィットに関する注意点：
           - Excel の Rows.AutoFit() は、結合セルを含む行については正しい
@@ -214,15 +248,11 @@ function Set-BodyTableData {
     $needed = $Rows.Count
     $capacity = Get-TemplateRowCapacity -Worksheet $Worksheet -DataStartRow $DataStartRow -ColumnMap $ColumnMap -MaxRows $needed
     if ($needed -gt $capacity -and $capacity -gt 0) {
-        $firstNewRow = $DataStartRow + $capacity
-        $lastNewRow = $DataStartRow + $needed - 1
-        $Worksheet.Rows("$firstNewRow`:$lastNewRow").Insert(-4121, 0) | Out-Null
-
-        $Worksheet.Rows($firstNewRow - 1).Copy() | Out-Null
-        $newRows = $Worksheet.Rows("$firstNewRow`:$lastNewRow")
-        $newRows.PasteSpecial(-4122) | Out-Null
+        $used = $Worksheet.UsedRange
+        Add-TemplateTableRows $Worksheet $DataStartRow ($DataStartRow + $capacity) ($needed - $capacity) ($used.Column + $used.Columns.Count - 1) -FormatsOnly
     }
 
+    $wrapSettings = @{}
     # --- パス1：各フィールドのアンカーセルに値を書き込む（この時点ではまだ結合解除のまま） ---
     for ($r = 0; $r -lt $Rows.Count; $r++) {
         $targetRow = $DataStartRow + $r
@@ -232,13 +262,14 @@ function Set-BodyTableData {
             if (-not $ColumnMap.Contains($headerName)) { continue }
             $info = $ColumnMap[$headerName]
             $range = $Worksheet.Range($Worksheet.Cells($targetRow, $info.StartCol), $Worksheet.Cells($targetRow, $info.EndCol))
+            $anchorCell = $Worksheet.Cells($targetRow, $info.StartCol)
+            $wrapSettings["$targetRow,$h"] = $anchorCell.WrapText
             if ($range.MergeCells) { $range.UnMerge() }
             $range.ClearContents()
             $value = if ($h -lt $values.Count) { [string]$values[$h] } else { '' }
-            $anchorCell = $Worksheet.Cells($targetRow, $info.StartCol)
             $anchorCell.NumberFormat = '@'
             $anchorCell.Value2 = $value
-            $anchorCell.WrapText = $true
+            $anchorCell.WrapText = $wrapSettings["$targetRow,$h"]
         }
     }
 
@@ -284,7 +315,7 @@ function Set-BodyTableData {
                 $range = $Worksheet.Range($Worksheet.Cells($targetRow, $info.StartCol), $Worksheet.Cells($targetRow, $info.EndCol))
                 $range.Merge() | Out-Null
             }
-            $Worksheet.Cells($targetRow, $info.StartCol).WrapText = $true
+            $Worksheet.Cells($targetRow, $info.StartCol).WrapText = $wrapSettings["$targetRow,$h"]
         }
     }
 
@@ -410,6 +441,26 @@ function Merge-VerticalRepeatedCells {
             }
             $r = $r2
         }
+    }
+}
+
+function Get-RevisionHeaderValues {
+    param([Parameter(Mandatory)][object[]]$RevisionHistory)
+
+    $first = $RevisionHistory[0]
+    $last = $RevisionHistory[-1]
+    foreach ($revision in @($first, $last)) {
+        foreach ($field in 'author', 'date') {
+            if ($null -eq $revision -or -not $revision.PSObject.Properties[$field]) {
+                throw "The first and last revision history entries must include '$field'."
+            }
+        }
+    }
+    return @{
+        '作成者' = [string]$first.author
+        '作成日' = [string]$first.date
+        '更新者' = [string]$last.author
+        '更新日' = [string]$last.date
     }
 }
 

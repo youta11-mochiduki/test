@@ -82,13 +82,14 @@ function Set-CellText {
 }
 
 function Set-TableRow {
-    param($Sheet, [int]$Row, [string[]]$Columns, [string[]]$Values)
+    param($Sheet, [int]$Row, [string[]]$Columns, [string[]]$Values, [switch]$UseTemplateWrap)
 
     $height = [double]$Sheet.Rows.Item($Row).RowHeight
     for ($i = 0; $i -lt $Columns.Count; $i++) {
         $cell = $Sheet.Range("$($Columns[$i])$Row")
         Set-CellText $cell $Values[$i]
-        $cell.WrapText = $true
+        if (-not $UseTemplateWrap) { $cell.WrapText = $true }
+        if (-not $cell.WrapText) { continue }
         $size = [double]$cell.Font.Size
         $width = [Math]::Max(1, [double]$cell.MergeArea.Width - 6)
         $lines = 0
@@ -108,13 +109,7 @@ function Write-TemplateTable {
     $count = [Math]::Max(1, $Rows.Count)
     $difference = $count - $Capacity
     if ($difference -gt 0) {
-        $seed = $Start + $Capacity - 1
-        $end = $seed + $difference - 1
-        [void]$Sheet.Rows.Item("${seed}:$end").Insert(-4121)
-        for ($row = $seed; $row -le $end; $row++) {
-            $original = $end + 1
-            [void]$Sheet.Range("A${original}:${EndColumn}${original}").Copy($Sheet.Range("A${row}:${EndColumn}${row}"))
-        }
+        Add-TemplateTableRows $Sheet $Start ($Start + $Capacity - 1) $difference ($Sheet.Range("${EndColumn}1").Column)
     } elseif ($difference -lt 0) {
         $firstUnused = $Start + $count
         $lastUnused = $Start + $Capacity - 1
@@ -134,7 +129,7 @@ function Write-TemplateTable {
             }
         }
         $values = if ($offset -lt $Rows.Count) { $Rows[$offset] } else { @('') * $Columns.Count }
-        Set-TableRow $Sheet $row $rowColumns $values
+        Set-TableRow $Sheet $row $rowColumns $values -UseTemplateWrap
         for ($i = 0; $i -lt $rowColumns.Count; $i++) {
             if (($Rows.Count -eq 0 -or $Columns[$i] -in $RequiredColumns) -and [string]::IsNullOrWhiteSpace($values[$i])) {
                 "$($rowColumns[$i])$row"
@@ -512,16 +507,15 @@ try {
                 '{organization}' = [string]$metadata.organization
             }
             $revisionSheet = $book.Worksheets.Item('改版履歴')
-            Set-HeaderBandValues $revisionSheet @{
-                '作成者' = [string]$history[0].author; '作成日' = [string]$history[0].date
-                '更新者' = [string]$history[-1].author; '更新日' = [string]$history[-1].date
-            } -MaxScanRow 1
+            $headerValues = Get-RevisionHeaderValues -RevisionHistory $history
+            Set-HeaderBandValues $revisionSheet $headerValues -MaxScanRow 1
             $headers = @($config.revisionHistoryHeaders)
             $header = Find-HeaderRowNumber $revisionSheet $headers
             $map = Get-HeaderColumnMap $revisionSheet $header $headers
             Set-BodyTableData $revisionSheet (Get-DataStartRow $revisionSheet $header $map) $map $headers $revisionRows
             foreach ($sheet in $template.Worksheets) {
                 [void]$sheet.Copy([Type]::Missing, $book.Worksheets.Item($book.Worksheets.Count))
+                Set-HeaderBandValues $book.Worksheets.Item($book.Worksheets.Count) $headerValues -MaxScanRow 1
             }
             Set-ScreenWorkbook $book $identity.Id $identity.Name $markdown
             # Copied template names can retain a link even after their worksheet cells have been filled.

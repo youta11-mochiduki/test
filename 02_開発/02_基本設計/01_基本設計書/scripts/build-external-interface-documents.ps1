@@ -54,7 +54,7 @@ function Write-Example {
 }
 
 function Set-Text {
-    param($Sheet, [string]$Address, [string]$Value, [switch]$PreserveLayout)
+    param($Sheet, [string]$Address, [string]$Value, [switch]$PreserveLayout, [switch]$UseTemplateWrap)
 
     $cell = $Sheet.Range($Address)
     if (-not $Value) {
@@ -64,7 +64,8 @@ function Set-Text {
     $cell.NumberFormat = '@'
     $cell.Value2 = $Value
     if ($PreserveLayout) { return }
-    $cell.WrapText = $true
+    if (-not $UseTemplateWrap) { $cell.WrapText = $true }
+    if (-not $cell.WrapText) { return }
     $area = $cell.MergeArea
     $size = [double]$cell.Font.Size
     $width = [Math]::Max(1, [double]$area.Width - 6)
@@ -93,12 +94,7 @@ function Write-Table {
     $count = [Math]::Max(1, $Records.Count)
     $extra = $count - $Capacity
     if ($extra -gt 0) {
-        $original = $seed + $extra
-        [void]$Sheet.Rows.Item("${seed}:$($original - 1)").Insert(-4121)
-        for ($row = $seed; $row -lt $original; $row++) {
-            [void]$Sheet.Range("A${original}:BQ${original}").Copy($Sheet.Range("A${row}:BQ${row}"))
-            $Sheet.Rows.Item($row).RowHeight = $Sheet.Rows.Item($original).RowHeight
-        }
+        Add-TemplateTableRows $Sheet $Start $seed $extra ($Sheet.Range('BQ1').Column)
     } elseif ($RemoveUnusedRows -and $extra -lt 0) {
         [void]$Sheet.Rows.Item("$($Start + $count):$seed").Delete(-4162)
     }
@@ -115,7 +111,7 @@ function Write-Table {
             if ($header -eq '論理名' -and $depth) {
                 $address = Set-ItemLogicalNameCell $Sheet $row $depth
             }
-            Set-Text $Sheet $address $record[$header] -PreserveLayout:($header -eq $PreserveLayoutField -and $depth -le 1)
+            Set-Text $Sheet $address $record[$header] -UseTemplateWrap -PreserveLayout:($header -eq $PreserveLayoutField -and $depth -le 1)
             if ($header -notin @('バイト数','既定値') -and [string]::IsNullOrWhiteSpace($record[$header])) {
                 $address
             }
